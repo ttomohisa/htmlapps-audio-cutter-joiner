@@ -26,9 +26,11 @@ Before a release:
 4. Add representative audio files.
 5. Confirm waveform, trim, split, reorder, full preview, junction preview, remove, and Undo.
 6. Export and save representative MP3 and WAV files; reopen them and confirm duration/audio.
-7. When the browser reports AAC encoder support, export M4A and reopen it as well. When unsupported, confirm M4A is clearly unavailable and MP3/WAV remain usable.
+7. If the browser reports AAC support, try M4A. Reopen any successful file and check its duration and audio against the WAV export. If a packet reports an oversized frame duration, confirm no M4A download is offered, the MP3/WAV guidance follows the active language, and changing formats clears the warning. When AAC is unsupported, confirm M4A is unavailable. In both failure cases, MP3/WAV must remain usable.
 8. Confirm no unexpected request appears in DevTools Network during all user operations.
-9. Repeat the runtime check with `dist/index.self-extract.html`.
+9. In both languages, check the picker focus ring, desktop drop zone and phone-only tab layout. At 720px and below there should be no drop instructions, badge or footer. With a clip focused, Space should select it without starting playback.
+10. Open Help, tab through its scrollable body to About and press Space. Check the version and UTC time against the embedded build manifest, open both license texts and verify no playback or seeking occurs behind the dialog. Test the close button, Escape and a backdrop click.
+11. Repeat with `dist/index.self-extract.html` and `audio-cutter-joiner.html`. The desktop GitHub link is optional navigation to the repository and requires a connection; it is never loaded automatically.
 
 ## User data boundary
 

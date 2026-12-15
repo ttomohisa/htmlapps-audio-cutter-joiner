@@ -28,6 +28,12 @@ function Get-Json([string]$Path) {
 function Safe-Json([object]$Value, [int]$Depth = 30) {
   return ($Value | ConvertTo-Json -Compress -Depth $Depth).Replace("<", "\u003c").Replace(">", "\u003e").Replace("&", "\u0026")
 }
+# License files are plain text inside the offline About panel, never HTML.
+function License-Text([string]$RelativePath) {
+  $text = [System.IO.File]::ReadAllText((Join-Path $Root $RelativePath), [System.Text.Encoding]::UTF8)
+  if ([string]::IsNullOrWhiteSpace($text)) { throw "Empty license: $RelativePath" }
+  return $text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;")
+}
 function Sha256([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) { throw "File not found for SHA-256: $Path" }
   $stream = [System.IO.File]::OpenRead($Path)
@@ -107,6 +113,8 @@ $replacements = [ordered]@{
   "__BUILD_MANIFEST_JSON__" = Safe-Json $manifest 20
   "__EMBEDDED_ASSET_BUNDLE_JSON__" = Safe-Json $assetBundle 10
   "/*__LAMEJS_SOURCE__*/" = $encoderSource
+  "__GPL_TEXT__" = License-Text "LICENSE"
+  "__LGPL_TEXT__" = License-Text "licenses/LGPL-3.0.txt"
 }
 foreach ($entry in $replacements.GetEnumerator()) {
   $count = ([regex]::Matches($template, [regex]::Escape($entry.Key))).Count

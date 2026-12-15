@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Stop M4A export if an AAC encoder reports oversized frame durations. Offer MP3/WAV instead of saving a file with an invalid timeline.
+- Remove the duplicate hero and header version. Move version, UTC build time, and offline app and encoder license texts to About in Help. Keep a compact footer on desktop.
+- Simplify the phone file picker and editing labels, expose keyboard focus on the picker, and keep Space and arrow keys in Help or clip selection from triggering playback.
+
 ## 1.0.5 - 2026-11-19
 
 - Prevent stale asynchronous clip selection and sequence playback operations from updating the active UI.

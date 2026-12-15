@@ -81,7 +81,7 @@ The UI may state `完全ローカル処理 / Fully local processing` only while 
 
 - Play / pause and stop are available.
 - Seek slider is available.
-- Space toggles play/pause outside form controls.
+- Space toggles play/pause outside interactive controls, dialogs and already-handled clip selection events.
 - Left/right arrow keys seek 5 seconds.
 
 ### Cutter
@@ -124,16 +124,18 @@ Show when available:
 
 Desktop:
 
+- One compact introduction, then the clip, waveform and export panels without a duplicate hero or outer card.
+- The footer shows the configured version, GPL-3.0 and a link to the GitHub repository.
 - left clip list
 - right waveform/preview
 
 Smartphone:
 
-- The informational page footer is hidden at the existing 720px phone breakpoint and retained on wider screens; action controls and their content clearance remain unchanged.
+- At 720px and below, hide the footer, brand tagline, local processing badge and desktop-only drop / drag instructions. Keep a prominent multiple-file picker and hide the introduction after importing clips.
 - fixed bottom tabs for Clips, Edit, and Export
 - no horizontal scroll
 - no fixed UI covering the active content, including keyboard-focused export controls
-- the narrow header wraps the title/version as needed while keeping language and Help actions visible
+- the narrow header wraps the app title as needed while keeping language and Help actions visible
 - selecting a clip moves to Waveform view
 - controls remain large enough for touch
 
@@ -141,7 +143,8 @@ Smartphone:
 
 - Opening modal Help locks background page scrolling only while the modal remains open.
 - The dialog fits the safe-area viewport; its header and Close button stay visible while only the text body scrolls.
-- Wheel and keyboard scrolling can reach the last Help paragraph on narrow and short screens.
+- Wheel and keyboard scrolling can reach the final About disclosure on narrow and short screens. Space and arrow keys in Help never trigger audio shortcuts.
+- About shows the configured version, GPL-3.0, UTC build time and the embedded lamejs version/license. Both license texts are available offline.
 - Close, Escape, and backdrop dismissal retain native dialog focus behavior.
 - The local-processing claim has a decorative shield; the app artwork and favicon stay unchanged.
 
@@ -149,7 +152,7 @@ Smartphone:
 
 - Japanese and English are both included.
 - Language can be switched from the header: `EN` in Japanese and `JA` in English, with localized target-language labels and tooltips.
-- The visible header version is `vX.Y.Z` from `app.config.json`. Help and audio-control accessible labels follow the active language.
+- The version is in About and the desktop footer, never the header. Help and audio-control accessible labels follow the active language.
 
 ### Export
 
@@ -159,7 +162,7 @@ Smartphone:
 - Output filename is editable and sanitized before download.
 - MP3 export is available at 128 / 192 / 256 / 320 kbps using a pinned encoder embedded at build time.
 - WAV export is PCM 16-bit, 44.1 kHz stereo.
-- M4A/AAC export uses WebCodecs when `mp4a.40.2` encoding is supported by the current browser; unsupported browsers must show a plain-language fallback to MP3/WAV.
+- M4A/AAC export uses WebCodecs when `mp4a.40.2` encoding is supported by the current browser; unsupported browsers must show a plain-language fallback to MP3/WAV. If any encoded packet reports more than 1024 samples for the configured AAC-LC frame, stop before muxing and offer MP3/WAV without exposing a stale result.
 - Export has preparing/encoding/finalizing, cancel, failure, success, and save states.
 - Runtime export must make no external network request.
 - Export decodes/resamples clip-by-clip instead of keeping one giant final decoded sequence in memory.

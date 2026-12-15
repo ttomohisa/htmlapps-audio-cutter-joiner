@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const { gunzipSync } = require('node:zlib');
 
-function loadApp({ language = 'en', savedLanguage = null, storageThrows = false, width = 1024 } = {}) {
+function loadApp({ language = 'en', savedLanguage = null, storageThrows = false, width = 1024, codecs = null } = {}) {
   const filename = process.env.AUDIO_APP_HTML || path.join(__dirname, '../../src/index.template.html');
   let html = fs.readFileSync(filename, 'utf8');
   const payload = html.match(/<script id="self-extract-payload" type="application\/octet-stream">([\s\S]*?)<\/script>/);
@@ -76,12 +76,18 @@ function loadApp({ language = 'en', savedLanguage = null, storageThrows = false,
   const embeddedConfig = html.match(/<script type="application\/json" id="app-config">([\s\S]*?)<\/script>/)[1];
   const config = embeddedConfig === '__APP_CONFIG_JSON__' ? canonicalConfig : JSON.parse(embeddedConfig);
   elements.get('app-config').textContent = JSON.stringify(config);
+  const manifestText = html.match(/<script type="application\/json" id="build-manifest">([\s\S]*?)<\/script>/)[1];
+  const manifest = manifestText === '__BUILD_MANIFEST_JSON__'
+    ? { generatedAtUtc: '2025-01-02T03:04:56.0000000Z', dependencies: require('../../dependencies.json').dependencies }
+    : JSON.parse(manifestText);
+  elements.get('build-manifest').textContent = JSON.stringify(manifest);
   elements.get('outputFormatSelect').value = 'wav'; elements.get('bitrateSelect').value = '192'; elements.get('outputNameInput').value = 'synthetic';
   const channels = [Float32Array.from({ length: 44100 }, (_, i) => i < 22050 ? .25 : .5), Float32Array.from({ length: 44100 }, (_, i) => i < 22050 ? -.25 : -.5)];
   const decoded = { duration: 1, sampleRate: 44100, numberOfChannels: 2, length: 44100, getChannelData(c) { return channels[c]; } };
   const originalSamples = channels.map(c => Buffer.from(c.buffer).toString('hex'));
   class FakeAudioContext { async decodeAudioData() { const pending = nextDecode; nextDecode = null; return pending ? pending() : decoded; } async close() {} }
   const context = vm.createContext({ document, window: { AudioContext: FakeAudioContext, addEventListener() {} }, navigator: { language }, localStorage: { getItem() { if (storageThrows) throw new Error('storage unavailable'); return savedLanguage; }, setItem() { if (storageThrows) throw new Error('storage unavailable'); } }, innerWidth: width, devicePixelRatio: 1, crypto: { randomUUID: () => `id-${++serial}` }, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout(fn, delay) { if (delay === 0) queueMicrotask(fn); return 1; }, clearTimeout() {}, Blob, DOMException, Float32Array, Uint8Array, Int16Array, ArrayBuffer, DataView, console: { error(e) { errors.push(e); }, warn(e) { errors.push(e); } }, URL: { createObjectURL(value) { const url = `blob:synthetic-${++serial}`; urls.set(url, value); return url; }, revokeObjectURL(url) { revoked.push(url); urls.delete(url); } } });
+  if (codecs) { context.AudioEncoder = codecs.AudioEncoder; context.AudioData = codecs.AudioData; }
   const expose = 'globalThis.app={state,els,I18N,renderClips,setMobilePage,addFiles,setTrimRange,splitAtPlayhead,undoLast,moveClip,reorderClip,removeClip,startExport,exportWav,downloadExport,totalKeptDuration,applyLanguage,selectClip,renderSelectedMeta,cancelExport,startSequence,buildAllSegments,buildJunctionSegments,segmentBounds,wavHeader,extractPeaks,resetTrim:typeof resetTrim==="function"?resetTrim:null};';
   vm.runInContext(script.replace('  })();', expose + '\n  })();'), context, { filename });
   const app = context.app;
@@ -108,6 +114,6 @@ function loadApp({ language = 'en', savedLanguage = null, storageThrows = false,
     await el.dispatch('keyup', { key, code: key === ' ' ? 'Space' : key });
     if (!cancelled && el.tagName === 'BUTTON' && (key === 'Enter' || key === ' ')) await el.click();
   }
-  return { document, press, delayMetadata, app, html, filename, config, canonicalConfig, elements, channels, originalSamples, seed, file, urls, revoked, downloads, errors, i18nElements, delayDecode };
+  return { document, press, delayMetadata, app, html, filename, config, manifest, canonicalConfig, elements, channels, originalSamples, seed, file, urls, revoked, downloads, errors, i18nElements, delayDecode };
 }
 module.exports = { loadApp };

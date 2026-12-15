@@ -13,6 +13,9 @@ async function exerciseActions(page, width, label) {
   if (width <= PHONE_WIDTH) {
     assert.equal(await page.locator('.mobile-tabs').isVisible(), true, label + ': editing navigation');
     assert.equal(await page.locator('.mobile-tabs button:visible').count(), 3, label + ': all mobile tabs');
+    assert.ok(await page.locator('.mobile-tab span').evaluateAll(spans =>
+      spans.every(span => span.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(span).lineHeight)))
+    ), label + ': mobile tab labels stay on one line');
   }
 }
 
@@ -99,7 +102,15 @@ async function main() {
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator(LANGUAGE).click();
         assert.equal((await page.locator('[data-i18n="local"]').textContent()).trim(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label + ': privacy wording');
         assert.equal(await page.locator('body > footer').isVisible(), width > PHONE_WIDTH, label + ': informational footer breakpoint');
-        assert.equal(await page.locator('#heroTitle').isVisible(), width > PHONE_WIDTH, label + ': hero title visible on desktop only');
+        assert.equal(await page.locator('#heroTitle, #versionBadge').count(), 0, label + ': no hero or header version');
+        for (const selector of ['.local-badge', '.drop-icon', '.drop-copy', '.brand-meta']) {
+          assert.equal(await page.locator(selector).isVisible(), width > PHONE_WIDTH, label + ': ' + selector + ' breakpoint');
+        }
+        assert.ok((await page.locator('.drop-action').boundingBox()).height >= 44, label + ': primary picker size');
+        await page.locator(HELP).focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator('#fileInput').evaluate(el => document.activeElement === el), true, label + ': keyboard can reach picker');
+        assert.equal(await page.locator('#dropZone').evaluate(el => getComputedStyle(el).outlineStyle), 'solid', label + ': picker focus ring');
         assert.equal(await page.locator('#pageIntro').isVisible(), true, label + ': intro description available before import');
         await exerciseActions(page, width, label);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
@@ -118,9 +129,27 @@ async function main() {
         await page.locator(HELP).click();
         const body = page.locator('#helpDialog .dialog-body');
         await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-        const finalItem = page.locator('#helpDialog .dialog-body p:visible, #helpDialog .dialog-body li:visible').last();
+        const finalItem = body.locator('.build-details > summary');
         const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
         assert.ok(finalBox && bodyBox && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help guidance reachable');
+        assert.equal(await body.locator('[data-i18n="howDrag"]').isVisible(), width > PHONE_WIDTH, label + ': reorder hint');
+        const beforeAudio = await page.locator('#audio').evaluate(el => ({paused:el.paused, time:el.currentTime}));
+        await finalItem.focus();
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Space');
+        await body.locator('#builtAt').waitFor({state: 'visible'});
+        assert.deepEqual(await page.locator('#audio').evaluate(el => ({paused:el.paused, time:el.currentTime})), beforeAudio, label + ': no playback behind Help');
+        const manifest = JSON.parse(await page.locator('#build-manifest').textContent());
+        assert.equal(await body.locator('#buildVersion').textContent(), manifest.app.version, label + ': app version');
+        assert.equal(await page.locator('#footerVersion').textContent(), 'v' + manifest.app.version, label + ': footer version');
+        assert.equal(await body.locator('#builtAt').textContent(), new Date(manifest.generatedAtUtc).toISOString().slice(0,16).replace('T',' ') + ' UTC', label + ': UTC timestamp');
+        const licenses = body.locator('.license-details > summary');
+        for (const [index, textId, filePath] of [[0, '#appLicenseText', 'LICENSE'], [1, '#lameLicenseText', 'licenses/LGPL-3.0.txt']]) {
+          await licenses.nth(index).click();
+          assert.equal(await body.locator(textId).textContent(), fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n'), label + ': ' + filePath);
+          assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': license fits');
+          await licenses.nth(index).click();
+        }
         assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
         const header = await page.locator('#helpDialog .dialog-head, #helpDialog .dialog-header').boundingBox();
         assert.ok(header && header.y >= 0 && header.y + header.height <= height, label + ': Help header visible');

@@ -24,7 +24,7 @@ Trim and split operations are non-destructive. Each clip stores source-time boun
 
 Export processes one clip at a time rather than constructing one large decoded sequence AudioBuffer. The current clip is decoded, trimmed and resampled, passed to the selected encoder/writer, then allowed to become collectible before the next clip is processed.
 
-M4A output is feature-detected. If WebCodecs cannot encode `mp4a.40.2`, M4A is disabled and MP3/WAV remain available.
+M4A output is feature-detected. If WebCodecs cannot encode `mp4a.40.2`, M4A is disabled and MP3/WAV remain available. The muxer declares 1024-sample AAC-LC frames. Even after a successful capability check, if an output packet reports more than 1024 samples, the export is rejected rather than writing a stretched timeline.
 
 ## Build
 
@@ -33,6 +33,7 @@ src/index.template.html
 + app.config.json
 + dependencies.json / dependencies.lock.json
 + pinned lamejs source (verified build cache)
++ LICENSE and licenses/LGPL-3.0.txt (HTML-escaped for offline reading)
         |
         v
 build-standalone.ps1

@@ -49,7 +49,7 @@
     .icon { width: 19px; height: 19px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .icon-fill { fill: currentColor; stroke: none; }
 
-    /* Canonical header / intro primitives from htmlapps-template v1.2.2. */
+    /* Header and introduction. */
     .app-header { position: sticky; z-index: 30; top: 0; min-height: var(--header-height); border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(16px) saturate(1.2); }
     .header-inner { width: min(1180px, 100%); min-height: var(--header-height); margin: 0 auto; padding: 10px clamp(14px, 2.8vw, 30px); display: flex; align-items: center; gap: 14px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -57,9 +57,8 @@
     .brand-mark svg { width: 100%; height: 100%; display: block; }
     .brand-copy { min-width: 0; }
     .brand-name { margin: 0; font-size: 17px; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
-    .version-badge { display: inline-flex; align-items: center; margin-left: 7px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface-muted); font-size: 11px; font-weight: 650; vertical-align: 2px; }
     .brand-meta { margin: 2px 0 0; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .header-actions { margin-left: auto; display: flex; align-items: center; flex-shrink: 0; gap: 2px; margin-right: -10px; }
     .language-button { min-width: 0; padding: 5px 1px; border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .02em; cursor: pointer; transition: color .16s ease, opacity .16s ease; }
     .language-button:hover { color: var(--text); }
     .language-button:active { opacity: .65; }
@@ -67,28 +66,24 @@
     .icon-button:hover { border-color: var(--line-strong); background: var(--surface-hover); }
     .icon-button:active { transform: translateY(1px); }
     .icon-button svg { width: 18px; height: 18px; display: block; }
-    .dialog-close { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
+    .dialog-close { display: grid; place-items: center; margin: -5px; width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
     .dialog-close svg { width: 18px; height: 18px; }
     .header-icon-button { width: auto; height: auto; padding: 5px 1px; border: 0; border-radius: 0; background: transparent; color: var(--muted); transition: color .16s ease, opacity .16s ease; }
     .header-icon-button:hover { border-color: transparent; background: transparent; color: var(--text); }
     .header-icon-button:active { transform: none; opacity: .65; }
     .header-icon-button svg { width: 20px; height: 20px; }
-    .main { width: min(1180px, 100%); margin: 0 auto; padding: 22px clamp(14px, 2.8vw, 30px) 54px; }
-    .page-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 0 2px 18px; }
-    .page-intro h2 { margin: 0; font-size: clamp(21px, 3vw, 26px); line-height: 1.3; letter-spacing: -.025em; }
-    .page-intro p { margin: 5px 0 0; max-width: 760px; color: var(--muted); font-size: 13px; }
-    .local-badge { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; margin-top: 3px; padding: 7px 0; border: 0; border-radius: 0; color: var(--accent); background: transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .language-button, .header-icon-button { min-width: 44px; min-height: 44px; }
+    .main { width: min(1180px, 100%); margin: 0 auto; padding: 22px clamp(14px, 2.8vw, 30px) 32px; }
+    .page-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 2px 18px; }
+    .page-intro p { margin: 0; max-width: 790px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .local-badge { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; margin-top: 0; padding: 0; border: 0; border-radius: 0; color: var(--accent); background: transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
     .local-badge svg { width: 15px; height: 15px; display: block; }
 
-    /* The app lives inside the same workspace surface as the template. */
-    .workspace { margin: 0 0 28px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
-    .workspace-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 15px; }
-    .workspace-head h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
-    .workspace-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    /* Keep a single surface for each editing pane. */
     .workspace-columns { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; min-width: 0; }
     .app-pane { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
     .pane-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 17px; border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent); }
-    .pane-head h3 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
+    .pane-head h2 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
     .pane-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
     .pane-body { padding: 16px 17px 18px; }
 
@@ -99,14 +94,16 @@
     .button.primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
     .button.small { min-height: 36px; padding: 7px 10px; font-size: 12px; }
 
-    .drop-zone { position: relative; min-height: 168px; display: grid; place-items: center; padding: 24px 18px; border: 1px dashed var(--line-strong); border-radius: 12px; background: #fbfbf9; text-align: center; transition: border-color .16s ease, background .16s ease; }
+    .drop-zone { position: relative; min-height: 176px; display: grid; place-items: center; padding: 18px 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: #fbfbf9; text-align: center; transition: border-color .16s ease, background .16s ease; }
+    .drop-zone:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
     .drop-zone.is-dragover { border-color: var(--accent); background: var(--accent-soft); }
-    .drop-zone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-    .drop-icon { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-    .drop-icon .icon { width: 22px; height: 22px; }
-    .drop-title { margin: 0 0 4px; font-weight: 800; }
-    .drop-copy { margin: 0; color: var(--muted); font-size: 12px; }
-    .drop-action { margin-top: 14px; pointer-events: none; }
+    .drop-zone input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .drop-icon { display: grid; place-items: center; margin: 0 auto 6px; color: var(--accent); }
+    .drop-icon .icon { width: 26px; height: 26px; }
+    .drop-copy { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .button.drop-action { min-height: 44px; pointer-events: none; font-size: 14px; }
+    .picker-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .phone-only { display: none; }
     .clip-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .clip-count { color: var(--muted); font-size: 12px; }
     .clip-list { display: grid; gap: 8px; max-height: 520px; overflow: auto; padding-right: 2px; }
@@ -135,7 +132,7 @@
     .sequence-status { color: var(--accent); font-weight: 720; }
     .sequence-panel .button { width: 100%; }
 
-    .editor-empty { min-height: 410px; display: grid; place-items: center; padding: 34px; }
+    .editor-empty { min-height: 176px; display: grid; place-items: center; padding: 20px; }
     .editor-empty-inner { max-width: 430px; text-align: center; }
     .editor-empty-icon { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 14px; background: var(--surface-muted); color: var(--muted); }
     .editor-empty h3 { margin: 0 0 6px; font-size: 16px; }
@@ -152,6 +149,7 @@
     .wave-card { position: relative; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #fbfbf9; overflow: hidden; }
     .wave-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
     .wave-label, .wave-hint { font-size: 11px; color: var(--muted); }
+    .wave-label { flex: none; }
     .wave-scroll { position: relative; height: 220px; overflow: hidden; }
     .wave-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; }
     .wave-canvas.is-dragging { cursor: ew-resize; }
@@ -212,8 +210,9 @@
 
     /* Canonical toast / dialog style. */
     .app-toast { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 12px; max-width: min(420px, calc(100vw - 36px)); padding: 10px 12px 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
-    .app-toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .app-toast.show, .app-toast:focus-within { opacity: 1; transform: translateY(0); pointer-events: auto; }
     .app-toast-message { min-width: 0; flex: 1 1 auto; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+    .app-toast:focus-within { transition: none; }
     .app-toast-action { flex: 0 0 auto; min-height: 34px; padding: 5px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--accent); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
     .app-toast-action:hover { background: var(--surface-hover); }
     dialog { width: min(640px, calc(100% - 28px)); max-height: min(760px, calc(100dvh - 28px)); padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); }
@@ -234,9 +233,37 @@
     .dialog-body li + li { margin-top: 7px; }
     .dialog-note { margin-top: 12px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-radius: 10px; background: var(--accent-soft); color: var(--text) !important; }
     .kbd { display: inline-block; min-width: 25px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: #fff; color: var(--text); font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
-    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 34px; color: var(--muted); font-size: 12px; }
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--accent); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--accent); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--line); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#buildVersion { font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums; }
+    .about-row dd#builtAt { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--line); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text, .dialog-body .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .footer-inner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding-top:12px; }
+    .footer-meta { display:flex;align-items:center;gap:8px; }
+    .footer-link { display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none; }
+    .footer-link:hover { text-decoration:underline; }
+    .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
+    .footer-link svg { width:15px;height:15px; }
+    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 32px; color: var(--muted); font-size: 12px; }
 
     .mobile-tabs { display: none; }
+    @media (min-width: 721px) {
+      body { display: flex; flex-direction: column; }
+      footer { margin-top: auto; }
+      .workspace-columns:has(#editorShell[hidden]) { align-items: stretch; }
+    }
     @media (max-width: 900px) {
       .workspace-columns { grid-template-columns: 300px minmax(0, 1fr); }
       .trim-actions { grid-template-columns: 1fr; }
@@ -253,20 +280,15 @@
       html { scroll-padding-top: calc(var(--header-height) + 12px); scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
       .app-header { transition: transform .2s ease-out; }
       .app-header.is-scroll-hidden { transform: translateY(calc(-100% - 1px)); pointer-events: none; }
-      .header-inner { padding-block: 8px; }
       .brand-mark { width: 34px; height: 34px; border-radius:25%; }
       .brand-name { font-size: 15px; }
       .brand-meta { display: none; }
-      .header-actions { gap: 11px; }
-      .language-button, .header-icon-button { padding-block: 6px; }
+      .header-inner { padding-block: 7px; }
       .main { padding: 18px 12px calc(88px + env(safe-area-inset-bottom)); }
       .page-intro { align-items: stretch; flex-direction: column; gap: 10px; padding-bottom: 14px; }
-      .page-intro h2 { display: none; }
       .page-intro.has-clips { display: none; }
       .local-badge { display: none; }
-      /* One main panel instead of a card nested inside another card. */
-      .workspace { margin-bottom: 20px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-      .workspace-head { display: none; }
+      .workspace { margin-bottom: 20px; }
       .app-pane { border-radius: 13px; }
       /* Dividers separate secondary actions without framing every group. */
       .sequence-panel { margin-top: 16px; padding: 15px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
@@ -278,11 +300,16 @@
       .export-pane { margin-top: 0; }
       .pane-head { padding: 14px 14px 12px; }
       .pane-body { padding: 14px; }
-      .drop-zone { min-height: 190px; }
+      .drop-zone { min-height: 0; padding: 10px 0 4px; border: 0; background: transparent; }
+      .drop-zone > div { width: 100%; }
+      .button.drop-action { width: 100%; min-height: 48px; }
+      .drop-icon, .drop-copy, .desktop-only { display: none; }
+      .phone-only { display: inline; }
       .clip-list { max-height: none; }
       .editor-empty { min-height: 52vh; }
       .wave-scroll { height: 190px; }
       .transport { gap: 8px; }
+      .edit-actions .button { min-height: 44px; font-size: 13px; padding-inline: 8px; gap: 6px; }
       .timeline { grid-template-columns: 1fr; gap: 4px; }
       .timeline .time { position: absolute; opacity: 0; pointer-events: none; }
       .mobile-tabs { position: fixed; z-index: 50; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .96); box-shadow: 0 10px 28px rgba(25, 28, 24, .16); backdrop-filter: blur(12px); }
@@ -291,6 +318,8 @@
       .app-toast { left: 12px; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); max-width: none; }
     }
     @media (max-width: 430px) {
+      .mobile-tab { padding-inline: 2px; font-size: 13px; gap: 4px; }
+      .mobile-tab .icon { width: 17px; height: 17px; }
       .file-summary, .file-summary-main { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
       .file-summary { display: block; }
       .file-summary h3 { display: block; width: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -310,11 +339,10 @@
       .dialog-body { padding: 12px 18px calc(env(safe-area-inset-bottom) + 18px); max-height: calc(100dvh - 66px); }
     }
     @media (max-width: 420px) {
-      .header-inner { gap: 10px; }
-      .brand { flex: 1 1 auto; }
-      .brand-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; white-space: normal; overflow: visible; }
+      .header-inner { gap: 6px; }
+      .brand { flex: 1 1 auto; gap: 8px; }
+      .brand-name { display: flex; flex-wrap: wrap; align-items: center; white-space: normal; overflow: visible; }
       .brand-name > [data-i18n="appName"] { min-width: 0; overflow-wrap: anywhere; }
-      .version-badge { flex: 0 0 auto; margin-left: 0; white-space: nowrap; }
       .header-actions { flex: 0 0 auto; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -324,6 +352,7 @@
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
     <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v9.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6.5Z"/><path d="M12 11.5v5M9.5 14h5"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 1 1 3.6 2.1c-.9.5-1.4 1-1.4 2"/><path d="M12 17h.01"/></symbol>
@@ -366,41 +395,35 @@
 </svg>
         </div>
         <div class="brand-copy">
-          <p class="brand-name"><span data-i18n="appName">音声カット・結合</span><span class="version-badge" id="versionBadge">v1.0.5</span></p>
-          <p class="brand-meta" data-i18n="tagline">音声をカット・結合</p>
+          <h1 class="brand-name"><span data-i18n="appName">音声カット・結合</span></h1>
+          <p class="brand-meta" data-i18n="tagline">波形を見ながら範囲を選択</p>
         </div>
       </div>
       <div class="header-actions">
         <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え"><span id="languageLabel">EN</span></button>
-        <button class="icon-button header-icon-button" id="helpButton" type="button" aria-label="ヘルプ" title="ヘルプ"><svg class="icon"><use href="#i-help"/></svg></button>
+        <button class="icon-button header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
       </div>
     </div>
   </header>
 
   <main class="main">
-    <section class="page-intro" id="pageIntro" aria-labelledby="heroTitle">
-      <div>
-        <h2 id="heroTitle" data-i18n="introTitle">音声をカット・結合</h2>
-        <p data-i18n="intro">音声の必要な部分を切り出し、順番を並べて1つのファイルに保存できます。</p>
-      </div>
+    <div class="page-intro" id="pageIntro">
+      <p data-i18n="intro">音声を切り出し、好きな順につなげます。</p>
       <div class="local-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span data-i18n="local">完全ローカル処理</span></div>
-    </section>
+    </div>
 
-    <section class="workspace" aria-labelledby="workspaceTitle">
-      <div class="workspace-head">
-        <div><h2 id="workspaceTitle" data-i18n="workspaceTitle">音声を編集</h2><p data-i18n="workspaceBody">クリップを切り、並べ替え、完成順に試聴します。</p></div>
-      </div>
+    <div class="workspace">
       <div class="workspace-columns">
       <section class="app-pane is-mobile-active" id="clipsCard" data-mobile-page="clips">
-        <div class="pane-head"><div><h3 data-i18n="clips">クリップ</h3><p data-i18n="clipsSub">上から順に1本の音声として扱います</p></div></div>
+        <div class="pane-head"><div><h2 data-i18n="clips">クリップ</h2><p data-i18n="clipsSub">上から順に再生します</p></div></div>
         <div class="pane-body">
           <div class="drop-zone" id="dropZone">
-            <input id="fileInput" type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm" aria-label="音声ファイルを選択">
+            <input id="fileInput" type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm" aria-label="音声を選択" aria-describedby="pickerNote">
             <div>
-              <span class="drop-icon"><svg class="icon"><use href="#i-folder-plus"/></svg></span>
-              <p class="drop-title" data-i18n="dropTitle">音声を追加</p>
-              <p class="drop-copy" data-i18n="dropCopy">ファイルを選択するか、ここにドロップ</p>
-              <span class="button primary small drop-action"><svg class="icon"><use href="#i-folder-plus"/></svg><span data-i18n="chooseFiles">音声を選択</span></span>
+              <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#i-drop"/></svg></span>
+              <p class="drop-copy" data-i18n="dropCopy">音声ファイルをここにドロップ</p>
+              <span class="button primary drop-action" aria-hidden="true"><svg class="icon"><use href="#i-folder-plus"/></svg><span data-i18n="chooseFiles">音声を選択</span></span>
+              <p class="picker-note" id="pickerNote" data-i18n="pickerNote">複数のファイルを選べます</p>
             </div>
           </div>
 
@@ -416,13 +439,13 @@
       </section>
 
       <section class="app-pane" id="editorCard" data-mobile-page="editor">
-        <div class="pane-head"><div><h3 data-i18n="preview">カットと分割</h3><p data-i18n="previewSub">範囲を調整して分割します</p></div></div>
+        <div class="pane-head"><div><h2 data-i18n="preview">カットと分割</h2><p data-i18n="previewSub">波形や時刻で範囲を指定できます</p></div></div>
         <div class="pane-body">
           <div class="editor-empty" id="editorEmpty">
             <div class="editor-empty-inner">
               <span class="editor-empty-icon"><svg class="icon" style="width:30px;height:30px"><use href="#i-wave"/></svg></span>
               <h3 data-i18n="emptyTitle">音声を選択してください</h3>
-              <p data-i18n="emptyCopy">追加したクリップを選ぶと、ここに波形と再生操作が表示されます。</p>
+              <p data-i18n="emptyCopy">クリップを選ぶと、ここに波形が表示されます。</p>
             </div>
           </div>
 
@@ -433,7 +456,7 @@
             </div>
 
             <div class="wave-card">
-              <div class="wave-head"><span class="wave-label" data-i18n="waveform">波形</span><span class="wave-hint" data-i18n="seekHint">クリック / タップで再生位置を移動</span></div>
+              <div class="wave-head"><span class="wave-label" data-i18n="waveform">波形</span><span class="wave-hint"><span class="desktop-only" data-i18n="seekHint">クリックで再生位置を移動</span><span class="phone-only" data-i18n="seekHintPhone">タップで再生位置を移動</span></span></div>
               <div class="wave-scroll" id="waveScroll">
                 <canvas class="wave-canvas" id="waveCanvas" aria-label="音声波形" tabindex="0"></canvas>
                 <div class="wave-overlay" id="waveOverlay" data-i18n="waveWaiting">波形を準備しています…</div>
@@ -443,7 +466,7 @@
 
             <div class="trim-panel">
               <div class="trim-head">
-                <div><div class="trim-title" data-i18n="trimTitle">使用する範囲</div><div class="trim-copy" data-i18n="trimCopy">波形の左右ハンドルまたは時刻入力で調整します</div></div>
+                <div><div class="trim-title" data-i18n="trimTitle">使用する範囲</div><div class="trim-copy" data-i18n="trimCopy">波形の両端を動かすか、時刻を入力します</div></div>
                 <span class="trim-length" id="trimLength">—</span>
               </div>
               <div class="trim-grid">
@@ -455,7 +478,7 @@
                 <button class="button small" id="setEndButton" type="button"><svg class="icon"><use href="#i-bracket-right"/></svg><span data-i18n="setEnd">現在位置を終了に</span></button>
                 <button class="button small" id="resetTrimButton" type="button" disabled data-i18n="resetTrim">範囲をリセット</button>
               </div>
-              <div class="trim-tip" data-i18n="trimTip">開始・終了位置は元の音声を書き換えず、編集情報として保持します。</div>
+              <div class="trim-tip" data-i18n="trimTip">元の音声ファイルは変更されません。</div>
             </div>
 
             <div class="transport">
@@ -471,7 +494,7 @@
             <div class="edit-actions">
               <div class="edit-actions-main">
                 <button class="button" id="previewSelectionButton" type="button"><svg class="icon"><use href="#i-selection-play"/></svg><span data-i18n="previewSelection">選択範囲を再生</span></button>
-                <button class="button" id="previewJunctionButton" type="button" hidden><svg class="icon"><use href="#i-link-play"/></svg><span data-i18n="previewJunction">次とのつなぎ目を確認</span></button>
+                <button class="button" id="previewJunctionButton" type="button" hidden><svg class="icon"><use href="#i-link-play"/></svg><span data-i18n="previewJunction">つなぎ目を試聴</span></button>
                 <button class="button primary" id="splitButton" type="button"><svg class="icon"><use href="#i-scissors"/></svg><span data-i18n="splitHere">ここで分割</span></button>
               </div>
               <span class="split-position" id="splitPosition"></span>
@@ -489,7 +512,7 @@
       </div>
 
       <section class="app-pane export-pane" id="exportCard" data-mobile-page="export">
-        <div class="pane-head"><div><h3 data-i18n="exportTitle">書き出し</h3><p data-i18n="exportSub">編集した順番で1つの音声ファイルにします</p></div></div>
+        <div class="pane-head"><div><h2 data-i18n="exportTitle">書き出し</h2><p data-i18n="exportSub">編集した順番で1つの音声ファイルにします</p></div></div>
         <div class="pane-body">
           <div class="export-summary"><strong id="exportSummaryMain">0件</strong><span id="exportSummaryTime">—</span><span data-i18n="exportSummaryFormat">44.1 kHz · ステレオ</span></div>
           <div class="export-grid">
@@ -497,7 +520,7 @@
             <label class="export-field"><span data-i18n="outputFormat">形式</span><select id="outputFormatSelect"><option value="mp3">MP3</option><option value="m4a">M4A / AAC</option><option value="wav">WAV</option></select></label>
             <label class="export-field" id="bitrateField"><span data-i18n="outputQuality">音質</span><select id="bitrateSelect"><option value="128">128 kbps</option><option value="192" selected>192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select></label>
           </div>
-          <p class="export-note" id="exportSupportNote" data-i18n="exportNote">MP3とWAVはこのHTMLだけで書き出せます。M4AはブラウザがAAC書き出しに対応している場合に利用できます。</p>
+          <p class="export-note" id="exportSupportNote" data-i18n="exportNote">M4AはAACの書き出しに対応したブラウザで選べます。書き出せない場合はMP3またはWAVを選んでください。</p>
           <div class="export-actions"><button class="button primary" id="exportButton" type="button"><svg class="icon"><use href="#i-export"/></svg><span data-i18n="exportButton">音声を書き出す</span></button></div>
           <div class="export-progress" id="exportProgress" hidden aria-live="polite">
             <div class="export-progress-top"><span class="export-progress-title" id="exportProgressTitle" data-i18n="exportPreparing">音声を準備しています</span><span class="export-progress-percent" id="exportProgressPercent">0%</span></div>
@@ -508,15 +531,15 @@
             <div><span class="export-result-name" id="exportResultName"></span><span class="export-result-meta" id="exportResultMeta"></span></div>
             <button class="button primary" id="downloadButton" type="button"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="saveAudio">音声を保存</span></button>
           </div>
-          <div class="export-error" id="exportError" hidden></div>
+          <div class="export-error" id="exportError" role="alert" hidden></div>
         </div>
       </section>
-    </section>
+    </div>
   </main>
 
-  <footer><span data-i18n="footerName">Audio Cutter &amp; Joiner</span> · GPL-3.0 (LICENSE) / lamejs LGPL-3.0 · <span data-i18n="footerNote">カットも結合もブラウザー内で完結</span></footer>
+  <footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>GPL-3.0</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-audio-cutter-joiner" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
-  <nav class="mobile-tabs" aria-label="Mobile navigation">
+  <nav class="mobile-tabs" id="mobileTabs" aria-label="編集画面の切り替え">
     <button class="mobile-tab is-active" type="button" data-page-target="clips"><svg class="icon"><use href="#i-list"/></svg><span data-i18n="clips">クリップ</span></button>
     <button class="mobile-tab" type="button" data-page-target="editor"><svg class="icon"><use href="#i-wave"/></svg><span data-i18n="previewShort">編集</span></button>
     <button class="mobile-tab" type="button" data-page-target="export"><svg class="icon"><use href="#i-export"/></svg><span data-i18n="exportShort">書き出し</span></button>
@@ -526,19 +549,884 @@
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="dialog-header"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる" title="閉じる"><svg class="icon"><use href="#i-x"/></svg></button></div>
-    <div class="dialog-body">
-      <h3 data-i18n="whatTitle">このツールでできること</h3>
-      <p data-i18n="whatCopy">複数の音声を追加し、使用範囲を調整・分割して、好きな順番に並べられます。上から順に連続試聴でき、隣り合う2クリップのつなぎ目だけを短く確認することもできます。</p>
+    <div class="dialog-body" tabindex="0">
       <h3 data-i18n="howTitle">基本操作</h3>
-      <ol><li data-i18n="how1">「音声を選択」から1件以上の音声ファイルを追加します。</li><li data-i18n="how2">クリップを選び、使用範囲を調整・分割します。</li><li data-i18n="how3">ドラッグまたは上下ボタンで完成順に並べ、「最初から試聴」で順番を確認します。選択中クリップに次のクリップがある場合は「次とのつなぎ目を確認」で境界だけ試聴できます。</li><li data-i18n="how4">「書き出し」で形式とファイル名を選び、1つの音声として保存します。</li></ol>
+      <ol>
+        <li data-i18n="how1">「音声を選択」でファイルを追加します。</li>
+        <li data-i18n="how2">波形の両端を動かして残す範囲を選びます。「ここで分割」で再生位置を境にクリップを分けられます。</li>
+        <li><span data-i18n="how3">上下ボタンでクリップを並べ替えます。</span><span class="desktop-only" data-i18n="howDrag">左端のハンドルをドラッグしても移動できます。</span></li>
+        <li data-i18n="howPreview">「最初から試聴」で全体を確認します。「つなぎ目を試聴」では、選んだクリップの末尾と次のクリップの冒頭を続けて聴けます。</li>
+        <li data-i18n="how4">「書き出し」で形式とファイル名を選び、「音声を書き出す」→「音声を保存」の順に押します。</li>
+      </ol>
       <p data-i18n="resetTrimHelp">「範囲をリセット」で選択中のクリップの使用範囲を戻せます。分割したクリップは、その区間内だけを復元します。リセットは「元に戻す」で取り消せます。</p>
       <h3 data-i18n="formatTitle">対応形式について</h3>
-      <p data-i18n="formatCopy">このアプリではブラウザの音声デコード機能を使用します。MP3、M4A/AAC、WAV、OGG、WebMなどでも、利用ブラウザによって読み込める形式が異なります。</p>
+      <p data-i18n="formatCopy">読み込める形式はブラウザによって異なります。AAC対応のブラウザでも、M4Aの再生時間に異常がある場合は書き出しを中止します。その場合はMP3またはWAVを選んでください。</p>
       <h3 data-i18n="privacyTitle">プライバシー</h3>
-      <p class="dialog-note" data-i18n="privacyCopy">読み込んだ音声は外部サーバーへ送信しません。波形作成と再生はブラウザ内で行い、実行時の外部通信はCSPで遮断しています。</p>
+      <p class="dialog-note" data-i18n="privacyCopy">音声の編集と書き出しはブラウザ内で行います。ファイルを外部に送信しません。</p>
       <h3 data-i18n="keyboardTitle">キーボード</h3>
       <p><span class="kbd">Space</span> <span data-i18n="keyPlay">再生 / 一時停止</span> &nbsp; <span class="kbd">←</span> <span class="kbd">→</span> <span data-i18n="keySeek">5秒移動</span></p>
       <p data-i18n="clipKeyboardHelp">クリップ行はEnterまたはSpaceで選択できます。上下・削除ボタンはTabで移動し、EnterまたはSpaceで操作できます。</p>
+      <details class="build-details">
+        <summary>
+          <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="buildInfo">アプリ情報</span>
+          <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <dl class="about-list">
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+          <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>GPL-3.0</dd></div>
+          <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
+        </dl>
+        <details class="license-details">
+          <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+          <pre class="license-text" id="appLicenseText" lang="en">                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers' and authors' protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users' and
+authors' sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users' freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  "This License" refers to version 3 of the GNU General Public License.
+
+  "Copyright" also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  "The Program" refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as "you".  "Licensees" and
+"recipients" may be individuals or organizations.
+
+  To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a "modified version" of the
+earlier work or a work "based on" the earlier work.
+
+  A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+  To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays "Appropriate Legal Notices"
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The "source code" for a work means the preferred form of the work
+for making modifications to it.  "Object code" means any non-source
+form of a work.
+
+  A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work's
+users, your or third parties' legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, "normally used" refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  "Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  "Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor's "contributor version".
+
+  A contributor's "essential patent claims" are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is "discriminatory" if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others' Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License "or any later version" applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy's
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    &lt;one line to give the program's name and a brief idea of what it does.&gt;
+    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    &lt;program&gt;  Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, your program's commands
+might be different; for a GUI interface, you would use an "about box".
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a "copyright disclaimer" for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+&lt;https://www.gnu.org/licenses/&gt;.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+&lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
+</pre>
+        </details>
+        <details class="license-details">
+          <summary data-i18n="thirdPartyTitle">使用ライブラリ・ライセンス</summary>
+          <p class="license-text" id="libraryInfo"></p>
+          <p class="license-text" data-i18n="lamePurpose">MP3の書き出しに使用しています。</p>
+          <pre class="license-text" id="lameLicenseText" lang="en">                   GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+
+  This version of the GNU Lesser General Public License incorporates
+the terms and conditions of version 3 of the GNU General Public
+License, supplemented by the additional permissions listed below.
+
+  0. Additional Definitions.
+
+  As used herein, "this License" refers to version 3 of the GNU Lesser
+General Public License, and the "GNU GPL" refers to version 3 of the GNU
+General Public License.
+
+  "The Library" refers to a covered work governed by this License,
+other than an Application or a Combined Work as defined below.
+
+  An "Application" is any work that makes use of an interface provided
+by the Library, but which is not otherwise based on the Library.
+Defining a subclass of a class defined by the Library is deemed a mode
+of using an interface provided by the Library.
+
+  A "Combined Work" is a work produced by combining or linking an
+Application with the Library.  The particular version of the Library
+with which the Combined Work was made is also called the "Linked
+Version".
+
+  The "Minimal Corresponding Source" for a Combined Work means the
+Corresponding Source for the Combined Work, excluding any source code
+for portions of the Combined Work that, considered in isolation, are
+based on the Application, and not on the Linked Version.
+
+  The "Corresponding Application Code" for a Combined Work means the
+object code and/or source code for the Application, including any data
+and utility programs needed for reproducing the Combined Work from the
+Application, but excluding the System Libraries of the Combined Work.
+
+  1. Exception to Section 3 of the GNU GPL.
+
+  You may convey a covered work under sections 3 and 4 of this License
+without being bound by section 3 of the GNU GPL.
+
+  2. Conveying Modified Versions.
+
+  If you modify a copy of the Library, and, in your modifications, a
+facility refers to a function or data to be supplied by an Application
+that uses the facility (other than as an argument passed when the
+facility is invoked), then you may convey a copy of the modified
+version:
+
+   a) under this License, provided that you make a good faith effort to
+   ensure that, in the event an Application does not supply the
+   function or data, the facility still operates, and performs
+   whatever part of its purpose remains meaningful, or
+
+   b) under the GNU GPL, with none of the additional permissions of
+   this License applicable to that copy.
+
+  3. Object Code Incorporating Material from Library Header Files.
+
+  The object code form of an Application may incorporate material from
+a header file that is part of the Library.  You may convey such object
+code under terms of your choice, provided that, if the incorporated
+material is not limited to numerical parameters, data structure
+layouts and accessors, or small macros, inline functions and templates
+(ten or fewer lines in length), you do both of the following:
+
+   a) Give prominent notice with each copy of the object code that the
+   Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the object code with a copy of the GNU GPL and this license
+   document.
+
+  4. Combined Works.
+
+  You may convey a Combined Work under terms of your choice that,
+taken together, effectively do not restrict modification of the
+portions of the Library contained in the Combined Work and reverse
+engineering for debugging such modifications, if you also do each of
+the following:
+
+   a) Give prominent notice with each copy of the Combined Work that
+   the Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the Combined Work with a copy of the GNU GPL and this license
+   document.
+
+   c) For a Combined Work that displays copyright notices during
+   execution, include the copyright notice for the Library among
+   these notices, as well as a reference directing the user to the
+   copies of the GNU GPL and this license document.
+
+   d) Do one of the following:
+
+       0) Convey the Minimal Corresponding Source under the terms of this
+       License, and the Corresponding Application Code in a form
+       suitable for, and under terms that permit, the user to
+       recombine or relink the Application with a modified version of
+       the Linked Version to produce a modified Combined Work, in the
+       manner specified by section 6 of the GNU GPL for conveying
+       Corresponding Source.
+
+       1) Use a suitable shared library mechanism for linking with the
+       Library.  A suitable mechanism is one that (a) uses at run time
+       a copy of the Library already present on the user's computer
+       system, and (b) will operate properly with a modified version
+       of the Library that is interface-compatible with the Linked
+       Version.
+
+   e) Provide Installation Information, but only if you would otherwise
+   be required to provide such information under section 6 of the
+   GNU GPL, and only to the extent that such information is
+   necessary to install and execute a modified version of the
+   Combined Work produced by recombining or relinking the
+   Application with a modified version of the Linked Version. (If
+   you use option 4d0, the Installation Information must accompany
+   the Minimal Corresponding Source and Corresponding Application
+   Code. If you use option 4d1, you must provide the Installation
+   Information in the manner specified by section 6 of the GNU GPL
+   for conveying Corresponding Source.)
+
+  5. Combined Libraries.
+
+  You may place library facilities that are a work based on the
+Library side by side in a single library together with other library
+facilities that are not Applications and are not covered by this
+License, and convey such a combined library under terms of your
+choice, if you do both of the following:
+
+   a) Accompany the combined library with a copy of the same work based
+   on the Library, uncombined with any other library facilities,
+   conveyed under the terms of this License.
+
+   b) Give prominent notice with the combined library that part of it
+   is a work based on the Library, and explaining where to find the
+   accompanying uncombined form of the same work.
+
+  6. Revised Versions of the GNU Lesser General Public License.
+
+  The Free Software Foundation may publish revised and/or new versions
+of the GNU Lesser General Public License from time to time. Such new
+versions will be similar in spirit to the present version, but may
+differ in detail to address new problems or concerns.
+
+  Each version is given a distinguishing version number. If the
+Library as you received it specifies that a certain numbered version
+of the GNU Lesser General Public License "or any later version"
+applies to it, you have the option of following the terms and
+conditions either of that published version or of any later version
+published by the Free Software Foundation. If the Library as you
+received it does not specify a version number of the GNU Lesser
+General Public License, you may choose any version of the GNU Lesser
+General Public License ever published by the Free Software Foundation.
+
+  If the Library as you received it specifies that a proxy can decide
+whether future versions of the GNU Lesser General Public License shall
+apply, that proxy's public statement of acceptance of any version is
+permanent authorization for you to choose that version for the
+Library.
+</pre>
+        </details>
+      </details>
     </div>
   </dialog>
 
@@ -546,7 +1434,7 @@
   <audio id="sequenceAudio" preload="metadata"></audio>
 
   <script type="application/json" id="app-config">{"$schema":"./schemas/app-config.schema.json","name":"Audio Cutter \u0026 Joiner","nameJa":"音声カット・結合","slug":"audio-cutter-joiner","version":"1.0.5","description":"Trim, split, reorder, preview, and export multiple audio clips locally as MP3, M4A/AAC, or WAV.","descriptionJa":"音声をカット・分割・並べ替えし、完成順に試聴してMP3・M4A/AAC・WAVとして書き出せます。ファイルは外部へ送信しません。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-audio-cutter-joiner"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}}</script>
-  <script type="application/json" id="build-manifest">{"schemaVersion":2,"builder":"single-html-app-template/1.2.2","generatedAtUtc":"2026-11-22T16:28:26.9613248Z","app":{"name":"Audio Cutter \u0026 Joiner","slug":"audio-cutter-joiner","version":"1.0.5"},"dependencies":[{"id":"lamejs","source":"url","version":"1.2.1","url":"https://raw.githubusercontent.com/zhuker/lamejs/260ecf8a2cf15b97e65442986c5c9149b0be7764/lame.min.js","license":"LGPL-3.0","homepage":"https://github.com/zhuker/lamejs","assets":[{"key":"encoder-js","mime":"text/javascript","bytes":156043,"sha256":"15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4","embedded":true}]}]}</script>
+  <script type="application/json" id="build-manifest">{"schemaVersion":2,"builder":"single-html-app-template/1.2.2","generatedAtUtc":"2026-12-15T23:34:51.3076372Z","app":{"name":"Audio Cutter \u0026 Joiner","slug":"audio-cutter-joiner","version":"1.0.5"},"dependencies":[{"id":"lamejs","source":"url","version":"1.2.1","url":"https://raw.githubusercontent.com/zhuker/lamejs/260ecf8a2cf15b97e65442986c5c9149b0be7764/lame.min.js","license":"LGPL-3.0","homepage":"https://github.com/zhuker/lamejs","assets":[{"key":"encoder-js","mime":"text/javascript","bytes":156043,"sha256":"15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4","embedded":true}]}]}</script>
   <script type="application/json" id="embedded-assets">{"schemaVersion":2,"dependencies":{}}</script>
   <script id="mp3-encoder-source">function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
 var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ob(c));return n}function ra(c){this.ordinal=c}function G(c){this.ordinal=c}function la(c){this.ordinal=function(){return c}}function mc(){this.getLameVersion=function(){return"3.98.4"};this.getLameShortVersion=function(){return"3.98.4"};this.getLameVeryShortVersion=function(){return"LAME3.98r"};this.getPsyVersion=function(){return"0.93"};this.getLameUrl=function(){return"http://www.mp3dev.org/"};this.getLameOsBitness=function(){return"32bits"}}
@@ -860,30 +1748,35 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   (()=>{
     'use strict';
     const config=JSON.parse(document.getElementById('app-config').textContent);
+    const manifest=JSON.parse(document.getElementById('build-manifest').textContent);
     const I18N={
       ja:{
-        appName:'音声カット・結合',tagline:'音声をカット・結合',help:'ヘルプ',languageSwitch:'英語に切り替え',close:'閉じる',playbackPosition:'再生位置',stop:'停止',introTitle:'音声をカット・結合',workspaceTitle:'音声を編集',workspaceBody:'クリップを切り、並べ替え、完成順に試聴します。',footerName:'Audio Cutter & Joiner',footerNote:'カットも結合もブラウザー内で完結',
-        intro:'音声の必要な部分を切り出し、順番を並べて1つのファイルに保存できます。',local:'完全ローカル処理',clips:'クリップ',clipsSub:'上から順に1本の音声として扱います',dropTitle:'音声を追加',dropCopy:'ファイルを選択するか、ここにドロップ',chooseFiles:'音声を選択',addMore:'追加',
-        preview:'カットと分割',previewShort:'編集',previewSub:'範囲を調整して分割します',emptyTitle:'音声を選択してください',emptyCopy:'追加したクリップを選ぶと、ここに波形と編集操作が表示されます。',analyzing:'波形を準備中',waveform:'波形',seekHint:'クリック / タップで再生位置を移動・左右ハンドルをドラッグ',waveWaiting:'波形を準備しています…',waveErrorTitle:'波形を作成できませんでした',
-        trimTitle:'使用する範囲',trimCopy:'波形の左右ハンドルまたは時刻入力で調整します',trimStart:'開始',trimEnd:'終了',setStart:'現在位置を開始に',setEnd:'現在位置を終了に',resetTrim:'範囲をリセット',trimReset:'使用する範囲をリセットしました',resetTrimHelp:'「範囲をリセット」で選択中のクリップの使用範囲を戻せます。分割したクリップは、その区間内だけを復元します。リセットは「元に戻す」で取り消せます。',trimTip:'開始・終了位置は元の音声を書き換えず、編集情報として保持します。',selectedLength:'使用 {time}',previewSelection:'選択範囲を再生',previewJunction:'次とのつなぎ目を確認',splitHere:'ここで分割',splitAt:'分割位置 {time}',
-        duration:'使用する長さ',size:'元ファイル',sampleRate:'サンプルレート',channels:'チャンネル',undo:'元に戻す',sequenceTitle:'完成順を試聴',previewAll:'最初から試聴',stopPreview:'試聴を停止',sequenceSummary:'{count}件 · 合計 {time}',sequenceSummaryPending:'{count}件 · 長さは試聴時に確認',sequencePlaying:'{current} / {count} · {name}',junctionPlaying:'つなぎ目を確認中 · {name}',previewFinished:'全体の試聴が終わりました',junctionFinished:'つなぎ目の確認が終わりました',
+        appName:'音声カット・結合',tagline:'波形を見ながら範囲を選択',helpTitle:'使い方と注意事項',languageSwitch:'英語に切り替え',close:'閉じる',playbackPosition:'再生位置',stop:'停止',mobileNavigation:'編集画面の切り替え',
+        buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',thirdPartyTitle:'使用ライブラリ・ライセンス',lamePurpose:'MP3の書き出しに使用しています。',
+        intro:'音声を切り出し、好きな順につなげます。',local:'完全ローカル処理',clips:'クリップ',clipsSub:'上から順に再生します',dropCopy:'音声ファイルをここにドロップ',chooseFiles:'音声を選択',pickerNote:'複数のファイルを選べます',addMore:'追加',
+        preview:'カットと分割',previewShort:'編集',previewSub:'波形や時刻で範囲を指定できます',emptyTitle:'音声を選択してください',emptyCopy:'クリップを選ぶと、ここに波形が表示されます。',analyzing:'波形を準備中',waveform:'波形',seekHint:'クリックで再生位置を移動',seekHintPhone:'タップで再生位置を移動',waveWaiting:'波形を準備しています…',waveErrorTitle:'波形を作成できませんでした',
+        trimTitle:'使用する範囲',trimCopy:'波形の両端を動かすか、時刻を入力します',trimStart:'開始',trimEnd:'終了',setStart:'現在位置を開始に',setEnd:'現在位置を終了に',resetTrim:'範囲をリセット',trimReset:'使用する範囲をリセットしました',resetTrimHelp:'「範囲をリセット」で選択中のクリップの使用範囲を戻せます。分割したクリップは、その区間内だけを復元します。リセットは「元に戻す」で取り消せます。',trimTip:'元の音声ファイルは変更されません。',selectedLength:'使用 {time}',previewSelection:'選択範囲を再生',previewJunction:'つなぎ目を試聴',splitHere:'ここで分割',splitAt:'分割位置 {time}',
+        duration:'使用する長さ',size:'元ファイル',sampleRate:'サンプルレート',channels:'チャンネル',undo:'元に戻す',sequenceTitle:'完成順を試聴',previewAll:'最初から試聴',stopPreview:'試聴を停止',sequenceSummary:'{clips} · 合計 {time}',sequenceSummaryPending:'{clips} · 長さは試聴時に確認',sequencePlaying:'{current} / {count} · {name}',junctionPlaying:'つなぎ目を確認中 · {name}',previewFinished:'全体の試聴が終わりました',junctionFinished:'つなぎ目の確認が終わりました',
         moveUp:'上へ移動',moveDown:'下へ移動',dragToReorder:'ドラッグして並べ替え',reordered:'クリップを並べ替えました',undoReorder:'並べ替えを元に戻しました',
-        exportTitle:'書き出し',exportShort:'書き出し',exportSub:'編集した順番で1つの音声ファイルにします',exportSummaryFormat:'44.1 kHz · ステレオ',outputName:'ファイル名',outputFormat:'形式',outputQuality:'音質',exportNote:'MP3とWAVはこのHTMLだけで書き出せます。M4AはブラウザがAAC書き出しに対応している場合に利用できます。',exportM4aUnavailable:'このブラウザではM4A / AACの書き出しを利用できません。MP3またはWAVを選んでください。',exportButton:'音声を書き出す',exportPreparing:'音声を準備しています',exportEncoding:'音声を書き出しています',exportFinishing:'ファイルを仕上げています',cancelExport:'キャンセル',exportCancelled:'書き出しをキャンセルしました。',exportFailed:'音声を書き出せませんでした。別の形式または短い音声で試してください。',exportNoClips:'書き出す音声を追加してください。',exportComplete:'音声を書き出しました',saveAudio:'音声を保存',downloadStarted:'保存を開始しました。',exportCount:'{count}件',exportDuration:'合計 {time}',how4:'「書き出し」で形式とファイル名を選び、1つの音声として保存します。',
-        clipKeyboardHelp:'クリップ行はEnterまたはSpaceで選択できます。上下・削除ボタンはTabで移動し、EnterまたはSpaceで操作できます。',helpTitle:'使い方',whatTitle:'このツールでできること',whatCopy:'複数の音声を追加し、使用範囲を調整・分割して、好きな順番に並べられます。上から順に連続試聴でき、隣り合う2クリップのつなぎ目だけを短く確認することもできます。',howTitle:'基本操作',how1:'「音声を選択」から1件以上の音声ファイルを追加します。',how2:'クリップを選び、使用範囲を調整・分割します。',how3:'ドラッグまたは上下ボタンで完成順に並べ、「最初から試聴」で順番を確認します。選択中クリップに次のクリップがある場合は「次とのつなぎ目を確認」で境界だけ試聴できます。',
-        formatTitle:'対応形式について',formatCopy:'このアプリではブラウザの音声デコード機能を使用します。MP3、M4A/AAC、WAV、OGG、WebMなどでも、利用ブラウザによって読み込める形式が異なります。',privacyTitle:'プライバシー',privacyCopy:'読み込んだ音声は外部サーバーへ送信しません。波形作成・編集情報・試聴はブラウザ内で扱い、実行時の外部通信はCSPで遮断しています。',keyboardTitle:'キーボード',keyPlay:'再生 / 一時停止',keySeek:'5秒移動',
-        clipsCount:'{count}件',remove:'削除',removed:'「{name}」を削除しました',invalid:'音声ファイルを選択してください。',loadFailed:'この音声を読み込めませんでした。対応形式を確認してください。',waveFailed:'ブラウザの音声デコード機能でこのファイルを解析できませんでした。再生できる場合でも波形を作成できないことがあります。',mono:'モノラル',stereo:'ステレオ',channelsN:'{count} ch',part:'区間',trimChanged:'使用する範囲を変更しました',trimInvalid:'開始位置は終了位置より前になるように指定してください。',splitDone:'クリップを2つに分割しました',splitInvalid:'開始・終了位置から少し離れた場所で分割してください。',undoDelete:'削除を元に戻しました',undoSplit:'分割を元に戻しました',undoTrim:'範囲変更を元に戻しました'
+        exportTitle:'書き出し',exportShort:'書き出し',exportSub:'編集した順番で1つの音声ファイルにします',exportSummaryFormat:'44.1 kHz · ステレオ',outputName:'ファイル名',outputFormat:'形式',outputQuality:'音質',exportNote:'M4AはAACの書き出しに対応したブラウザで選べます。書き出せない場合はMP3またはWAVを選んでください。',exportM4aTiming:'M4Aの長さを正しく記録できなかったため、書き出しを中止しました。MP3またはWAVを選んでください。',exportM4aUnavailable:'このブラウザではM4A / AACの書き出しを利用できません。MP3またはWAVを選んでください。',exportButton:'音声を書き出す',exportPreparing:'音声を準備しています',exportEncoding:'音声を書き出しています',exportFinishing:'ファイルを仕上げています',cancelExport:'キャンセル',exportCancelled:'書き出しをキャンセルしました。',exportFailed:'音声を書き出せませんでした。別の形式または短い音声で試してください。',exportNoClips:'書き出す音声を追加してください。',exportComplete:'音声を書き出しました',saveAudio:'音声を保存',downloadStarted:'保存を開始しました。',exportDuration:'合計 {time}',how4:'「書き出し」で形式とファイル名を選び、「音声を書き出す」→「音声を保存」の順に押します。',
+        clipKeyboardHelp:'クリップ行はEnterまたはSpaceで選択できます。上下・削除ボタンはTabで移動し、EnterまたはSpaceで操作できます。',howTitle:'基本操作',
+        how1:'「音声を選択」でファイルを追加します。',how2:'波形の両端を動かして残す範囲を選びます。「ここで分割」で再生位置を境にクリップを分けられます。',how3:'上下ボタンでクリップを並べ替えます。',howDrag:'左端のハンドルをドラッグしても移動できます。',howPreview:'「最初から試聴」で全体を確認します。「つなぎ目を試聴」では、選んだクリップの末尾と次のクリップの冒頭を続けて聴けます。',
+        formatTitle:'対応形式について',formatCopy:'読み込める形式はブラウザによって異なります。AAC対応のブラウザでも、M4Aの再生時間に異常がある場合は書き出しを中止します。その場合はMP3またはWAVを選んでください。',privacyTitle:'プライバシー',privacyCopy:'音声の編集と書き出しはブラウザ内で行います。ファイルを外部に送信しません。',keyboardTitle:'キーボード',keyPlay:'再生 / 一時停止',keySeek:'5秒移動',
+        singleClip:'1件',clipsCount:'{count}件',remove:'削除',removed:'「{name}」を削除しました',invalid:'音声ファイルを選択してください。',loadFailed:'この音声を読み込めませんでした。対応形式を確認してください。',waveFailed:'ブラウザの音声デコード機能でこのファイルを解析できませんでした。再生できる場合でも波形を作成できないことがあります。',mono:'モノラル',stereo:'ステレオ',channelsN:'{count} ch',part:'区間',trimChanged:'使用する範囲を変更しました',trimInvalid:'開始位置は終了位置より前になるように指定してください。',splitDone:'クリップを2つに分割しました',splitInvalid:'開始・終了位置から少し離れた場所で分割してください。',undoDelete:'削除を元に戻しました',undoSplit:'分割を元に戻しました',undoTrim:'範囲変更を元に戻しました'
       },
       en:{
-        appName:'Audio Cutter & Joiner',tagline:'Cut and join audio',help:'Help',languageSwitch:'Switch to Japanese',close:'Close',playbackPosition:'Playback position',stop:'Stop',introTitle:'Cut and join audio',workspaceTitle:'Edit audio',workspaceBody:'Trim clips, reorder them, and preview the finished sequence.',footerName:'Audio Cutter & Joiner',footerNote:'Cutting and joining stay in the browser',
-        intro:'Trim audio clips, put them in order, and save them as one file.',local:'Fully local processing',clips:'Clips',clipsSub:'The list plays from top to bottom',dropTitle:'Add audio',dropCopy:'Choose files or drop them here',chooseFiles:'Choose audio',addMore:'Add',
-        preview:'Trim & split',previewShort:'Edit',previewSub:'Adjust the range and split clips',emptyTitle:'Choose an audio clip',emptyCopy:'Select an added clip to show its waveform and editing controls here.',analyzing:'Preparing waveform',waveform:'Waveform',seekHint:'Click / tap to move the playhead · drag the left/right handles',waveWaiting:'Preparing waveform…',waveErrorTitle:'Could not create the waveform',
-        trimTitle:'Keep range',trimCopy:'Adjust with the waveform handles or precise time fields',trimStart:'Start',trimEnd:'End',setStart:'Set start to playhead',setEnd:'Set end to playhead',resetTrim:'Reset trim',trimReset:'Reset the kept range',resetTrimHelp:'Reset trim restores the selected clip’s full range. For a split fragment, it restores only that fragment’s range. Undo restores the previous trim.',trimTip:'Start and end positions are stored as edit data. The original audio file is not modified.',selectedLength:'Keep {time}',previewSelection:'Preview selection',previewJunction:'Preview next junction',splitHere:'Split here',splitAt:'Split at {time}',
-        duration:'Kept length',size:'Source file',sampleRate:'Sample rate',channels:'Channels',undo:'Undo',sequenceTitle:'Preview sequence',previewAll:'Preview from start',stopPreview:'Stop preview',sequenceSummary:'{count} clips · {time} total',sequenceSummaryPending:'{count} clips · duration updates during preview',sequencePlaying:'{current} / {count} · {name}',junctionPlaying:'Previewing junction · {name}',previewFinished:'Sequence preview finished',junctionFinished:'Junction preview finished',
+        appName:'Audio Cutter & Joiner',tagline:'Select a range on the waveform',helpTitle:'How to use & notes',languageSwitch:'Switch to Japanese',close:'Close',playbackPosition:'Playback position',stop:'Stop',mobileNavigation:'Editing views',
+        buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',thirdPartyTitle:'Third-party library & license',lamePurpose:'Used for MP3 export.',
+        intro:'Trim clips and join them in any order.',local:'Fully local processing',clips:'Clips',clipsSub:'Clips play from top to bottom',dropCopy:'Drop audio files here',chooseFiles:'Choose audio',pickerNote:'You can select multiple files',addMore:'Add',
+        preview:'Trim & split',previewShort:'Edit',previewSub:'Select a range on the waveform or enter times',emptyTitle:'Choose an audio clip',emptyCopy:'Select a clip to see its waveform here.',analyzing:'Preparing waveform',waveform:'Waveform',seekHint:'Click to move the playhead',seekHintPhone:'Tap to move the playhead',waveWaiting:'Preparing waveform…',waveErrorTitle:'Could not create the waveform',
+        trimTitle:'Keep range',trimCopy:'Move the handles or enter times',trimStart:'Start',trimEnd:'End',setStart:'Set start to playhead',setEnd:'Set end to playhead',resetTrim:'Reset trim',trimReset:'Reset the kept range',resetTrimHelp:'Reset trim restores the selected clip’s full range. For a split fragment, it restores only that fragment’s range. Undo restores the previous trim.',trimTip:'The original audio file stays unchanged.',selectedLength:'Keep {time}',previewSelection:'Preview selection',previewJunction:'Preview junction',splitHere:'Split here',splitAt:'Split at {time}',
+        duration:'Kept length',size:'Source file',sampleRate:'Sample rate',channels:'Channels',undo:'Undo',sequenceTitle:'Preview sequence',previewAll:'Preview from start',stopPreview:'Stop preview',sequenceSummary:'{clips} · {time} total',sequenceSummaryPending:'{clips} · duration updates during preview',sequencePlaying:'{current} / {count} · {name}',junctionPlaying:'Previewing junction · {name}',previewFinished:'Sequence preview finished',junctionFinished:'Junction preview finished',
         moveUp:'Move up',moveDown:'Move down',dragToReorder:'Drag to reorder',reordered:'Reordered clips',undoReorder:'Restored the previous order',
-        exportTitle:'Export',exportShort:'Export',exportSub:'Create one audio file in the edited order',exportSummaryFormat:'44.1 kHz · Stereo',outputName:'File name',outputFormat:'Format',outputQuality:'Quality',exportNote:'MP3 and WAV export work entirely inside this HTML. M4A is available when the browser supports AAC encoding.',exportM4aUnavailable:'M4A / AAC export is unavailable in this browser. Choose MP3 or WAV.',exportButton:'Export audio',exportPreparing:'Preparing audio',exportEncoding:'Exporting audio',exportFinishing:'Finishing file',cancelExport:'Cancel',exportCancelled:'Export cancelled.',exportFailed:'Could not export the audio. Try another format or a shorter project.',exportNoClips:'Add audio before exporting.',exportComplete:'Audio export complete',saveAudio:'Save audio',downloadStarted:'Download started.',exportCount:'{count} clips',exportDuration:'{time} total',how4:'Open “Export”, choose a format and file name, then save the combined audio.',
-        clipKeyboardHelp:'Select a clip row with Enter or Space. Tab to the Up, Down, or Remove buttons and use Enter or Space to activate them.',helpTitle:'How to use',whatTitle:'What this tool does',whatCopy:'Add multiple audio files, adjust or split their kept ranges, and arrange them in any order. Preview the list from top to bottom, or preview only the short junction between two neighboring clips.',howTitle:'Basic steps',how1:'Add one or more files with “Choose audio”.',how2:'Select a clip and adjust or split its kept range.',how3:'Arrange clips with drag and drop or the Up / Down buttons, then use “Preview from start”. When the selected clip has a following clip, “Preview next junction” plays only the boundary.',
-        formatTitle:'Supported formats',formatCopy:'This app uses the browser’s built-in audio decoder. MP3, M4A/AAC, WAV, OGG, WebM, and other formats can vary by browser.',privacyTitle:'Privacy',privacyCopy:'Loaded audio is not sent to an external server. Waveform generation, edit data, and preview playback stay in the browser, and runtime network access is blocked by CSP.',keyboardTitle:'Keyboard',keyPlay:'Play / pause',keySeek:'Seek 5 seconds',
-        clipsCount:'{count} clips',remove:'Remove',removed:'Removed “{name}”',invalid:'Choose an audio file.',loadFailed:'This audio file could not be loaded. Check the file format.',waveFailed:'The browser audio decoder could not analyze this file. In some cases playback may work even when waveform generation is unavailable.',mono:'Mono',stereo:'Stereo',channelsN:'{count} ch',part:'Part',trimChanged:'Updated the kept range',trimInvalid:'Start must be earlier than End.',splitDone:'Split the clip into two parts',splitInvalid:'Choose a split point a little away from the Start and End positions.',undoDelete:'Restored the deleted clip',undoSplit:'Restored the split clip',undoTrim:'Restored the previous range'
+        exportTitle:'Export',exportShort:'Export',exportSub:'Create one audio file in the edited order',exportSummaryFormat:'44.1 kHz · Stereo',outputName:'File name',outputFormat:'Format',outputQuality:'Quality',exportNote:'M4A requires AAC encoding support. If export fails, choose MP3 or WAV.',exportM4aTiming:'The M4A file would have the wrong duration. Export stopped. Choose MP3 or WAV instead.',exportM4aUnavailable:'M4A / AAC export is unavailable in this browser. Choose MP3 or WAV.',exportButton:'Export audio',exportPreparing:'Preparing audio',exportEncoding:'Exporting audio',exportFinishing:'Finishing file',cancelExport:'Cancel',exportCancelled:'Export cancelled.',exportFailed:'Could not export the audio. Try another format or a shorter project.',exportNoClips:'Add audio before exporting.',exportComplete:'Audio export complete',saveAudio:'Save audio',downloadStarted:'Download started.',exportDuration:'{time} total',how4:'In Export, choose the format and file name. Select “Export audio”, then “Save audio”.',
+        clipKeyboardHelp:'Select a clip row with Enter or Space. Tab to the Up, Down, or Remove buttons and use Enter or Space to activate them.',howTitle:'Basic steps',
+        how1:'Add files with “Choose audio”.',how2:'Move the waveform handles to select what to keep. Use “Split here” to divide a clip at the playhead.',how3:'Use the Up and Down buttons to reorder clips.',howDrag:' You can also drag the handle on the left.',howPreview:'Use “Preview from start” to hear the whole sequence or “Preview junction” to hear how the selected clip flows into the next one.',
+        formatTitle:'Supported formats',formatCopy:'Input formats depend on your browser. Even with AAC support, M4A export stops if the encoder reports an invalid frame duration. Choose MP3 or WAV instead.',privacyTitle:'Privacy',privacyCopy:'Your browser edits and exports audio locally. Files are not uploaded.',keyboardTitle:'Keyboard',keyPlay:'Play / pause',keySeek:'Seek 5 seconds',
+        singleClip:'1 clip',clipsCount:'{count} clips',remove:'Remove',removed:'Removed “{name}”',invalid:'Choose an audio file.',loadFailed:'This audio file could not be loaded. Check the file format.',waveFailed:'The browser audio decoder could not analyze this file. In some cases playback may work even when waveform generation is unavailable.',mono:'Mono',stereo:'Stereo',channelsN:'{count} ch',part:'Part',trimChanged:'Updated the kept range',trimInvalid:'Start must be earlier than End.',splitDone:'Split the clip into two parts',splitInvalid:'Choose a split point a little away from the Start and End positions.',undoDelete:'Restored the deleted clip',undoSplit:'Restored the split clip',undoTrim:'Restored the previous range'
       }
     };
 
@@ -898,11 +1791,19 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       sequenceSummary:$('sequenceSummary'),previewAllButton:$('previewAllButton'),previewAllLabel:$('previewAllLabel'),previewAllIcon:$('previewAllIcon'),
       editorEmpty:$('editorEmpty'),editorShell:$('editorShell'),currentName:$('currentName'),currentMeta:$('currentMeta'),analysisState:$('analysisState'),waveCanvas:$('waveCanvas'),waveOverlay:$('waveOverlay'),waveError:$('waveError'),waveErrorText:$('waveErrorText'),
       audio:$('audio'),sequenceAudio:$('sequenceAudio'),playButton:$('playButton'),playUse:$('playUse'),stopButton:$('stopButton'),seekRange:$('seekRange'),currentTime:$('currentTime'),durationTime:$('durationTime'),trimStartInput:$('trimStartInput'),trimEndInput:$('trimEndInput'),trimLength:$('trimLength'),setStartButton:$('setStartButton'),setEndButton:$('setEndButton'),resetTrimButton:$('resetTrimButton'),previewSelectionButton:$('previewSelectionButton'),previewJunctionButton:$('previewJunctionButton'),splitButton:$('splitButton'),splitPosition:$('splitPosition'),
-      infoDuration:$('infoDuration'),infoSize:$('infoSize'),infoRate:$('infoRate'),infoChannels:$('infoChannels'),toast:$('toast'),toastMessage:$('toastMessage'),toastAction:$('toastAction'),helpDialog:$('helpDialog'),helpButton:$('helpButton'),helpClose:$('helpClose'),languageButton:$('languageButton'),languageLabel:$('languageLabel'),versionBadge:$('versionBadge'),clipsCard:$('clipsCard'),editorCard:$('editorCard'),exportCard:$('exportCard'),
+      infoDuration:$('infoDuration'),infoSize:$('infoSize'),infoRate:$('infoRate'),infoChannels:$('infoChannels'),toast:$('toast'),toastMessage:$('toastMessage'),toastAction:$('toastAction'),helpDialog:$('helpDialog'),helpButton:$('helpButton'),helpClose:$('helpClose'),languageButton:$('languageButton'),languageLabel:$('languageLabel'),clipsCard:$('clipsCard'),editorCard:$('editorCard'),exportCard:$('exportCard'),
       outputNameInput:$('outputNameInput'),outputFormatSelect:$('outputFormatSelect'),bitrateField:$('bitrateField'),bitrateSelect:$('bitrateSelect'),exportSupportNote:$('exportSupportNote'),exportButton:$('exportButton'),exportSummaryMain:$('exportSummaryMain'),exportSummaryTime:$('exportSummaryTime'),exportProgress:$('exportProgress'),exportProgressTitle:$('exportProgressTitle'),exportProgressPercent:$('exportProgressPercent'),exportProgressFill:$('exportProgressFill'),exportCancelButton:$('exportCancelButton'),exportResult:$('exportResult'),exportResultName:$('exportResultName'),exportResultMeta:$('exportResultMeta'),downloadButton:$('downloadButton'),exportError:$('exportError')
     };
 
+    $('footerVersion').textContent='v'+config.version;
+    $('buildVersion').textContent=config.version;
+    const builtAt=new Date(manifest.generatedAtUtc);
+    $('builtAt').textContent=Number.isFinite(builtAt.getTime())?builtAt.toISOString().slice(0,16).replace('T',' ')+' UTC':'—';
+    const encoder=manifest.dependencies.find(dep=>dep.id==='lamejs');
+    $('libraryInfo').textContent=encoder.id+' '+encoder.version+' · '+encoder.license;
+
     const t=(key,vars={})=>{let value=(I18N[state.lang]&&I18N[state.lang][key])||key;for(const [k,v] of Object.entries(vars))value=value.replaceAll(`{${k}}`,String(v));return value;};
+    const clipCountText=count=>count===1?t('singleClip'):t('clipsCount',{count});
     const newId=()=>crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random()}`;
     function storageGet(key){try{return localStorage.getItem(key);}catch{return null;}}
     function storageSet(key,value){try{localStorage.setItem(key,value);}catch{}}
@@ -910,11 +1811,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     function applyLanguage(lang){
       state.lang=lang;document.documentElement.lang=lang;storageSet('audio-cutter-joiner-language',lang);
       document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
-      els.versionBadge.textContent=`v${config.version}`;
+      $('mobileTabs').setAttribute('aria-label',t('mobileNavigation'));
       els.languageButton.setAttribute('aria-label',t('languageSwitch'));els.languageButton.title=t('languageSwitch');
-      els.helpButton.title=t('help');els.helpClose.setAttribute('aria-label',t('close'));els.helpClose.title=t('close');
+      els.helpButton.title=t('helpTitle');els.helpClose.setAttribute('aria-label',t('close'));els.helpClose.title=t('close');
       els.waveCanvas.setAttribute('aria-label',t('waveform'));els.playButton.setAttribute('aria-label',t('keyPlay'));els.seekRange.setAttribute('aria-label',t('playbackPosition'));els.stopButton.setAttribute('aria-label',t('stop'));
-      els.languageLabel.textContent=lang==='ja'?'EN':'JA';els.helpButton.setAttribute('aria-label',t('help'));els.fileInput.setAttribute('aria-label',t('chooseFiles'));els.trimStartInput.setAttribute('aria-label',t('trimStart'));els.trimEndInput.setAttribute('aria-label',t('trimEnd'));document.title=lang==='ja'?config.nameJa:config.name;
+      els.languageLabel.textContent=lang==='ja'?'EN':'JA';els.helpButton.setAttribute('aria-label',t('helpTitle'));els.fileInput.setAttribute('aria-label',t('chooseFiles'));els.trimStartInput.setAttribute('aria-label',t('trimStart'));els.trimEndInput.setAttribute('aria-label',t('trimEnd'));document.title=lang==='ja'?config.nameJa:config.name;
       renderClips();renderSelectedMeta();renderSequenceSummary();updateSequenceUi();renderExportUi();
     }
     function formatBytes(bytes){if(!Number.isFinite(bytes))return '—';const units=['B','KB','MB','GB'];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return `${n.toFixed(i===0?0:n>=100?0:n>=10?1:2)} ${units[i]}`;}
@@ -967,7 +1868,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       const count=state.clips.length,total=totalKeptDuration();
       if(state.sequencePlaying&&state.sequenceMode==='all'){const segment=state.sequenceSegments[state.sequenceIndex],clip=segment?clipById(segment.clipId):null;els.sequenceSummary.innerHTML='';const span=document.createElement('span');span.className='sequence-status';span.textContent=t('sequencePlaying',{current:Math.min(state.sequenceIndex+1,state.sequenceSegments.length),count:state.sequenceSegments.length,name:clip?clipDisplayName(clip):''});els.sequenceSummary.append(span);return;}
       if(state.sequencePlaying&&state.sequenceMode==='junction'){const segment=state.sequenceSegments[state.sequenceIndex],clip=segment?clipById(segment.clipId):null;els.sequenceSummary.innerHTML='';const span=document.createElement('span');span.className='sequence-status';span.textContent=t('junctionPlaying',{name:clip?clipDisplayName(clip):''});els.sequenceSummary.append(span);return;}
-      els.sequenceSummary.textContent=Number.isFinite(total)?t('sequenceSummary',{count,time:formatTime(Math.round(total*1000)/1000)}):t('sequenceSummaryPending',{count});
+      const clips=clipCountText(count);
+      els.sequenceSummary.textContent=Number.isFinite(total)?t('sequenceSummary',{clips,time:formatTime(Math.round(total*1000)/1000)}):t('sequenceSummaryPending',{clips});
     }
     function updateSequenceUi(){
       els.previewAllButton.disabled=state.clips.length===0;els.previewAllLabel.textContent=state.sequencePlaying?t('stopPreview'):t('previewAll');els.previewAllIcon.setAttribute('href',state.sequencePlaying?'#i-stop':'#i-list-play');renderSequenceSummary();
@@ -989,7 +1891,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       const focus=clipFocusTarget();
       els.pageIntro.classList.toggle('has-clips',state.clips.length>0);
       renderExportUi();
-      els.clipArea.hidden=state.clips.length===0;els.dropZone.hidden=state.clips.length>0;els.clipCount.textContent=t('clipsCount',{count:state.clips.length});els.clipList.replaceChildren();
+      els.clipArea.hidden=state.clips.length===0;els.dropZone.hidden=state.clips.length>0;els.clipCount.textContent=clipCountText(state.clips.length);els.clipList.replaceChildren();
       state.clips.forEach((clip,index)=>{
         const item=document.createElement('div');item.className='clip-item'+(clip.id===state.selectedId?' is-selected':'');item.tabIndex=0;item.dataset.id=clip.id;
         const grip=document.createElement('button');grip.className='clip-grip';grip.dataset.clipAction='grip';grip.type='button';grip.draggable=true;grip.setAttribute('aria-label',`${t('dragToReorder')}: ${clipDisplayName(clip)}`);grip.innerHTML='<svg class="icon"><use href="#i-grip"/></svg>';
@@ -1083,7 +1985,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     function outputExtension(){return els.outputFormatSelect.value==='m4a'?'m4a':els.outputFormatSelect.value;}
     function invalidateExportResult(){if(state.exporting)cancelExport();if(state.exportResult?.url)URL.revokeObjectURL(state.exportResult.url);state.exportResult=null;if(els?.exportResult)els.exportResult.hidden=true;}
     function setExportProgress(ratio,key){const value=Math.max(0,Math.min(1,Number(ratio)||0));els.exportProgress.hidden=false;els.exportProgressFill.style.width=`${Math.round(value*100)}%`;els.exportProgressPercent.textContent=`${Math.round(value*100)}%`;if(key)els.exportProgressTitle.textContent=t(key);}
-    function renderExportUi(){if(!els.exportCard)return;const total=totalKeptDuration(),count=state.clips.length;els.exportSummaryMain.textContent=t('exportCount',{count});els.exportSummaryTime.textContent=Number.isFinite(total)?t('exportDuration',{time:formatTime(total,true)}):'—';const wav=els.outputFormatSelect.value==='wav';els.bitrateField.hidden=wav;const m4a=els.outputFormatSelect.value==='m4a';els.exportSupportNote.textContent=m4a&&state.m4aSupported===false?t('exportM4aUnavailable'):t('exportNote');els.exportSupportNote.classList.toggle('warning',m4a&&state.m4aSupported===false);els.exportButton.disabled=state.exporting||!count||(m4a&&state.m4aSupported===false);els.outputNameInput.disabled=state.exporting;els.outputFormatSelect.disabled=state.exporting;els.bitrateSelect.disabled=state.exporting;els.exportCancelButton.disabled=!state.exporting;if(state.exportResult){els.exportResult.hidden=false;els.exportResultName.textContent=state.exportResult.name;els.exportResultMeta.textContent=`${formatTime(state.exportResult.duration,true)} · ${formatBytes(state.exportResult.blob.size)}`;}else els.exportResult.hidden=true;}
+    function renderExportUi(){if(!els.exportCard)return;const total=totalKeptDuration(),count=state.clips.length;els.exportSummaryMain.textContent=clipCountText(count);els.exportSummaryTime.textContent=Number.isFinite(total)?t('exportDuration',{time:formatTime(total,true)}):'—';const wav=els.outputFormatSelect.value==='wav';els.bitrateField.hidden=wav;const m4a=els.outputFormatSelect.value==='m4a';els.exportSupportNote.textContent=m4a&&state.m4aSupported===false?t('exportM4aUnavailable'):t('exportNote');els.exportSupportNote.classList.toggle('warning',m4a&&state.m4aSupported===false);els.exportButton.disabled=state.exporting||!count||(m4a&&state.m4aSupported===false);els.outputNameInput.disabled=state.exporting;els.outputFormatSelect.disabled=state.exporting;els.bitrateSelect.disabled=state.exporting;els.exportCancelButton.disabled=!state.exporting;if(state.exportResult){els.exportResult.hidden=false;els.exportResultName.textContent=state.exportResult.name;els.exportResultMeta.textContent=`${formatTime(state.exportResult.duration,true)} · ${formatBytes(state.exportResult.blob.size)}`;}else els.exportResult.hidden=true;}
     async function checkM4aSupport(){if(state.m4aSupported!==null)return state.m4aSupported;if(typeof AudioEncoder!=='function'||typeof AudioData!=='function'){state.m4aSupported=false;renderExportUi();return false;}try{const result=await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:EXPORT_RATE,numberOfChannels:EXPORT_CHANNELS,bitrate:192000});state.m4aSupported=!!result?.supported;}catch{state.m4aSupported=false;}renderExportUi();return state.m4aSupported;}
     function ensureNotCancelled(){if(state.exportCancelRequested)throw new DOMException('Export cancelled','AbortError');}
     async function decodeClipForExport(clip){ensureNotCancelled();const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('AudioContext unavailable');const ctx=new Ctx();try{const buffer=await clip.file.arrayBuffer();ensureNotCancelled();const decoded=await ctx.decodeAudioData(buffer);ensureNotCancelled();clip.sourceDuration=decoded.duration;normalizeClipBounds(clip);return decoded;}finally{try{await ctx.close();}catch{}}}
@@ -1105,7 +2007,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     function fullbox(type,version,flags,...payloads){return fullboxParts(type,version,flags,payloads);}
     function descriptor(tag,payload){let n=payload.length,parts=[n&127];while((n>>=7)>0)parts.unshift((n&127)|128);return concatU8([bytes(tag,...parts),payload]);}
     function makeEsds(bitrate){const asc=bytes(0x12,0x10),dsi=descriptor(0x05,asc),dec=descriptor(0x04,concatU8([bytes(0x40,0x15),be24(0),be32(bitrate),be32(bitrate),dsi])),sl=descriptor(0x06,bytes(0x02)),es=descriptor(0x03,concatU8([be16(1),bytes(0),dec,sl]));return fullbox('esds',0,0,es);}
-    function makeM4a(chunks,bitrate){const sizes=chunks.map(c=>c.data.length),durations=chunks.map(c=>Math.max(1,c.samples||1024)),duration=durations.reduce((a,b)=>a+b,0),matrix=concatU8([be32(0x00010000),be32(0),be32(0),be32(0),be32(0x00010000),be32(0),be32(0),be32(0),be32(0x40000000)]);
+    class AacTimingError extends Error {}
+    function makeM4a(chunks,bitrate){
+      // This muxer declares AAC-LC with a 1024-sample frame (ASC 0x1210).
+      // Some encoders repeat the duration of the entire input block for each
+      // access unit. Do not save that oversized timeline or guess at trimming.
+      if(chunks.some(chunk=>chunk.samples>1024))throw new AacTimingError();
+      const sizes=chunks.map(c=>c.data.length),durations=chunks.map(c=>Math.max(1,c.samples||1024)),duration=durations.reduce((a,b)=>a+b,0),matrix=concatU8([be32(0x00010000),be32(0),be32(0),be32(0),be32(0x00010000),be32(0),be32(0),be32(0),be32(0x40000000)]);
       const ftyp=mp4box('ftyp',ascii('M4A '),be32(0x200),ascii('M4A '),ascii('isom'),ascii('mp42'));
       const mp4a=mp4box('mp4a',bytes(0,0,0,0,0,0),be16(1),bytes(0,0,0,0,0,0,0,0),be16(2),be16(16),be16(0),be16(0),be32((EXPORT_RATE*65536)>>>0),makeEsds(bitrate));
       const stsd=fullbox('stsd',0,0,be32(1),mp4a),sttsEntries=[];for(const d of durations){const last=sttsEntries[sttsEntries.length-1];if(last&&last.d===d)last.n++;else sttsEntries.push({n:1,d});}
@@ -1114,7 +2022,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       const makeMoov=offsets=>{const stcoParts=[be32(offsets.length)];for(const offset of offsets)stcoParts.push(be32(offset));const stco=fullboxParts('stco',0,0,stcoParts),stbl=mp4box('stbl',stsd,stts,stsc,stsz,stco),url=fullbox('url ',0,1),dref=fullbox('dref',0,0,be32(1),url),dinf=mp4box('dinf',dref),smhd=fullbox('smhd',0,0,be16(0),be16(0)),minf=mp4box('minf',smhd,dinf,stbl),mdhd=fullbox('mdhd',0,0,be32(0),be32(0),be32(EXPORT_RATE),be32(duration),be16(0x55c4),be16(0)),hdlr=fullbox('hdlr',0,0,be32(0),ascii('soun'),be32(0),be32(0),be32(0),ascii('SoundHandler\0')),mdia=mp4box('mdia',mdhd,hdlr,minf),tkhd=fullbox('tkhd',0,7,be32(0),be32(0),be32(1),be32(0),be32(duration),be32(0),be32(0),be16(0),be16(0),be16(0x0100),be16(0),matrix,be32(0),be32(0)),trak=mp4box('trak',tkhd,mdia),mvhd=fullbox('mvhd',0,0,be32(0),be32(0),be32(EXPORT_RATE),be32(duration),be32(0x00010000),be16(0x0100),be16(0),be32(0),be32(0),matrix,be32(0),be32(0),be32(0),be32(0),be32(0),be32(0),be32(2));return mp4box('moov',mvhd,trak);};
       let moov=makeMoov(new Array(chunks.length).fill(0)),cursor=ftyp.length+moov.length+8,offsets=[];for(const size of sizes){offsets.push(cursor);cursor+=size;}moov=makeMoov(offsets);const mdat=mp4boxParts('mdat',chunks.map(c=>c.data));return concatU8([ftyp,moov,mdat]);}
     async function exportM4a(bitrate){if(!(await checkM4aSupport()))throw new Error('AAC encoder unavailable');const chunks=[],errors=[];const encoder=new AudioEncoder({output:chunk=>{const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);const samples=chunk.duration?Math.max(1,Math.round((chunk.duration*EXPORT_RATE)/1e6)):1024;chunks.push({data,samples});},error:e=>errors.push(e)});encoder.configure({codec:'mp4a.40.2',sampleRate:EXPORT_RATE,numberOfChannels:2,bitrate});const totalClips=Math.max(1,state.clips.length);let timestamp=0,totalFrames=0;try{for(let i=0;i<state.clips.length;i++){ensureNotCancelled();const decoded=await decodeClipForExport(state.clips[i]);ensureNotCancelled();const pcm=resampleClip(decoded,state.clips[i]);for(let off=0;off<pcm.frames;off+=4096){ensureNotCancelled();const end=Math.min(pcm.frames,off+4096),n=end-off,planar=new Float32Array(n*2);planar.set(pcm.left.subarray(off,end),0);planar.set(pcm.right.subarray(off,end),n);const data=new AudioData({format:'f32-planar',sampleRate:EXPORT_RATE,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(timestamp*1e6/EXPORT_RATE),data:planar});encoder.encode(data);data.close();timestamp+=n;totalFrames+=n;if((off/4096)%12===0){setExportProgress(.05+.82*((i+(off/Math.max(1,pcm.frames)))/totalClips),'exportEncoding');await new Promise(r=>setTimeout(r,0));}}}await encoder.flush();if(errors.length)throw errors[0];ensureNotCancelled();if(!chunks.length)throw new Error('AAC encoder returned no data');setExportProgress(.94,'exportFinishing');const file=makeM4a(chunks,bitrate);return {blob:new Blob([file],{type:'audio/mp4'}),duration:totalFrames/EXPORT_RATE};}finally{try{encoder.close();}catch{}}}
-    async function startExport(){if(state.exporting)return;if(!state.clips.length){showToast(t('exportNoClips'));return;}invalidateExportResult();els.exportError.hidden=true;state.exporting=true;state.exportCancelRequested=false;stopSequence();stopAudio();renderExportUi();setExportProgress(.01,'exportPreparing');try{const format=els.outputFormatSelect.value,kbps=Number(els.bitrateSelect.value)||192;let result;if(format==='wav')result=await exportWav();else if(format==='m4a')result=await exportM4a(kbps*1000);else result=await exportMp3(kbps);ensureNotCancelled();const name=`${sanitizedBaseName(els.outputNameInput.value)}.${outputExtension()}`,url=URL.createObjectURL(result.blob);state.exportResult={...result,name,url,format};setExportProgress(1,'exportFinishing');els.exportProgress.hidden=true;showToast(t('exportComplete'));}catch(error){els.exportProgress.hidden=true;if(error?.name==='AbortError'){showToast(t('exportCancelled'),{undo:!!state.undo});}else{console.error(error);els.exportError.hidden=false;els.exportError.textContent=state.lang==='ja'?`${t('exportFailed')} (${error?.message||error})`:`${t('exportFailed')} (${error?.message||error})`;}}finally{state.exporting=false;state.exportCancelRequested=false;renderExportUi();}}
+    async function startExport(){if(state.exporting)return;if(!state.clips.length){showToast(t('exportNoClips'));return;}invalidateExportResult();els.exportError.hidden=true;delete els.exportError.dataset.i18n;state.exporting=true;state.exportCancelRequested=false;stopSequence();stopAudio();renderExportUi();setExportProgress(.01,'exportPreparing');try{const format=els.outputFormatSelect.value,kbps=Number(els.bitrateSelect.value)||192;let result;if(format==='wav')result=await exportWav();else if(format==='m4a')result=await exportM4a(kbps*1000);else result=await exportMp3(kbps);ensureNotCancelled();const name=`${sanitizedBaseName(els.outputNameInput.value)}.${outputExtension()}`,url=URL.createObjectURL(result.blob);state.exportResult={...result,name,url,format};setExportProgress(1,'exportFinishing');els.exportProgress.hidden=true;showToast(t('exportComplete'));}catch(error){els.exportProgress.hidden=true;if(error?.name==='AbortError'){showToast(t('exportCancelled'),{undo:!!state.undo});}else if(error instanceof AacTimingError){els.exportError.hidden=false;els.exportError.dataset.i18n='exportM4aTiming';els.exportError.textContent=t('exportM4aTiming');}else{console.error(error);els.exportError.hidden=false;els.exportError.textContent=state.lang==='ja'?`${t('exportFailed')} (${error?.message||error})`:`${t('exportFailed')} (${error?.message||error})`;}}finally{state.exporting=false;state.exportCancelRequested=false;renderExportUi();}}
     function cancelExport(){if(!state.exporting)return;state.exportCancelRequested=true;els.exportCancelButton.disabled=true;}
     function downloadExport(){const result=state.exportResult;if(!result)return;const a=document.createElement('a');a.href=result.url;a.download=result.name;document.body.append(a);a.click();a.remove();showToast(t('downloadStarted'));}
 
@@ -1138,7 +2046,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     els.audio.addEventListener('play',updatePlayback);els.audio.addEventListener('pause',updatePlayback);els.audio.addEventListener('ended',updatePlayback);els.audio.addEventListener('timeupdate',updatePlayback);
     els.sequenceAudio.addEventListener('timeupdate',()=>{if(state.sequencePlaying&&Number.isFinite(state.sequenceEnd)&&els.sequenceAudio.currentTime>=state.sequenceEnd-.025)advanceSequence();});
     els.sequenceAudio.addEventListener('ended',()=>{if(state.sequencePlaying)advanceSequence();});
-    els.outputFormatSelect.addEventListener('change',()=>{invalidateExportResult();renderExportUi();checkM4aSupport();});els.bitrateSelect.addEventListener('change',invalidateExportResult);els.outputNameInput.addEventListener('input',()=>{if(state.exportResult)invalidateExportResult();renderExportUi();});els.exportButton.addEventListener('click',startExport);els.exportCancelButton.addEventListener('click',cancelExport);els.downloadButton.addEventListener('click',downloadExport);
+    els.outputFormatSelect.addEventListener('change',()=>{invalidateExportResult();els.exportError.hidden=true;delete els.exportError.dataset.i18n;renderExportUi();checkM4aSupport();});els.bitrateSelect.addEventListener('change',invalidateExportResult);els.outputNameInput.addEventListener('input',()=>{if(state.exportResult)invalidateExportResult();renderExportUi();});els.exportButton.addEventListener('click',startExport);els.exportCancelButton.addEventListener('click',cancelExport);els.downloadButton.addEventListener('click',downloadExport);
     els.toastAction.addEventListener('click',undoLast);
     els.languageButton.addEventListener('click',()=>applyLanguage(state.lang==='ja'?'en':'ja'));
     els.helpButton.addEventListener('click',()=>els.helpDialog.showModal());els.helpClose.addEventListener('click',()=>els.helpDialog.close());els.helpDialog.addEventListener('click',e=>{if(e.target===els.helpDialog)els.helpDialog.close();});
@@ -1146,7 +2054,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     window.addEventListener('scroll',trackMobileHeader,{passive:true});
     els.appHeader.addEventListener('focusin',showMobileHeader);
     window.addEventListener('resize',()=>{showMobileHeader();requestAnimationFrame(drawWaveform);});
-    document.addEventListener('keydown',e=>{const target=e.target;if(target&&['INPUT','TEXTAREA','SELECT','BUTTON'].includes(target.tagName))return;const clip=clipById(state.selectedId);if(e.code==='Space'){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'&&clip){e.preventDefault();stopSequence();els.audio.currentTime=Math.max(baseStart(clip),(els.audio.currentTime||baseStart(clip))-5);updatePlayback();}else if(e.key==='ArrowRight'&&clip){e.preventDefault();stopSequence();els.audio.currentTime=Math.min(baseEnd(clip),(els.audio.currentTime||baseStart(clip))+5);updatePlayback();}});
+    document.addEventListener('keydown',e=>{
+      if(e.defaultPrevented||els.helpDialog.open||e.target?.closest?.('input,textarea,select,button,a,summary'))return;
+      const clip=clipById(state.selectedId);if(e.code==='Space'){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'&&clip){e.preventDefault();stopSequence();els.audio.currentTime=Math.max(baseStart(clip),(els.audio.currentTime||baseStart(clip))-5);updatePlayback();}else if(e.key==='ArrowRight'&&clip){e.preventDefault();stopSequence();els.audio.currentTime=Math.min(baseEnd(clip),(els.audio.currentTime||baseStart(clip))+5);updatePlayback();}
+    });
     window.addEventListener('beforeunload',()=>{releaseCurrentUrl();releaseSequenceUrl();invalidateExportResult();});
     state.lang=chooseInitialLanguage();applyLanguage(state.lang);clearEditor();setMobilePage('clips');updateSequenceUi();renderExportUi();checkM4aSupport();
   })();

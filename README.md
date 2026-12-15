@@ -49,15 +49,17 @@ Python, Node.js, and a local web server are not required for the Windows build.
 
 ## Usage
 
-1. Add one or more audio files with the picker or desktop Drag & Drop.
+1. Select **Choose audio** to add one or more files. On desktop you can also drop files onto the picker.
 2. Select a clip to display its waveform.
 3. Adjust Start / End with the waveform handles or precise time fields.
 4. Move the playhead and use **Split here** when one source should become multiple clips.
 5. Reorder or remove clips until the sequence matches the desired output.
-6. Use **Preview sequence** or **Preview junction** to check the result.
-7. Open **Export**, choose MP3 / M4A / WAV, enter a filename and bitrate when applicable, then save the generated file.
+6. Use **Preview from start** to hear the full sequence, or **Preview junction** to hear the end of the selected clip followed by the start of the next.
+7. In **Export**, choose the format, file name and quality (if applicable). Select **Export audio**, then **Save audio**.
 
 ### Keyboard shortcuts
+
+These shortcuts work with focus on the waveform. They do not control playback while Help is open.
 
 | Shortcut | Action |
 | --- | --- |
@@ -81,7 +83,7 @@ Input decoding uses the browser's media support. Common files such as MP3, M4A/A
 | WAV | 44.1 kHz stereo, PCM 16-bit | Written directly in the browser |
 | M4A/AAC | 44.1 kHz stereo, 128 / 192 / 256 / 320 kbps | Enabled only when WebCodecs reports AAC (`mp4a.40.2`) encoder support |
 
-When M4A/AAC is unavailable, M4A export is disabled and the UI asks the user to select MP3 or WAV instead.
+M4A export is disabled if the browser reports no AAC support. A positive support check does not guarantee a valid encode: if the reported frame duration exceeds the AAC-LC frame size, the app stops before saving a file with an incorrect timeline. Select MP3 or WAV instead.
 
 ## Publish with GitHub Pages
 
@@ -178,8 +180,10 @@ Application code is licensed under the [GNU General Public License v3](LICENSE).
 
 ### Help and narrow screens
 
-Help keeps its Close button visible while its text scrolls inside the available viewport. The background page is locked only while Help is open; Close, Escape, or a backdrop click dismisses it. On narrow screens, the title/version can wrap, and keyboard focus scrolling reserves room for the header and bottom tabs. The shield beside “Fully local processing” is decorative; audio still stays in the browser.
+Open **How to use & notes** with the question mark in the header. Expand **About this app** at the end to see the version, license (GPL-3.0) and UTC build time. The full licenses for the app and the MP3 encoder (lamejs) are available offline. Close the dialog with the × button, Escape, or a click outside it.
+
+The desktop footer shows the version, license and a GitHub repository link. Phones keep the bottom tabs and hide the drop instructions, local-processing badge and footer. Audio stays on your device on both layouts.
 
 ### Automated audio regressions
 
-Run `node --test tests/audio-editing.test.cjs tests/header.test.cjs tests/layout.test.cjs` with Node.js 18+ for source-level checks, or run `scripts/check-repository.ps1` for the build plus checks against source, root HTML, standalone HTML, and the restored self-extract payload. Tests use synthetic AudioBuffer-compatible samples and DOM/media doubles, and inspect real WAV bytes. Layout checks assert the CSS/markup contracts, not rendered geometry. Clip-focus checks model DOM connectivity, visible/enabled targets, and the original event bubbling path; they do not prove native keyboard behavior or on-screen focus visibility. Manually check Help wheel/keyboard scrolling and dismissal, title/version visibility, and Tab navigation through File name, Format, and Quality above the mobile tabs at narrow/short sizes in both languages. Also verify focused Reset returning to Start or the visible current tab, near-second sequence totals, loaded clip Enter/Space activation, repeated reorder including boundaries, Remove/Undo, empty-state focus, and mobile current-tab fallback without stealing newer focus or modal ownership. They do not replace browser layout, native decoder/encoder, listening, offline, or saved-file reopening checks.
+Run `node --test tests/audio-editing.test.cjs tests/header.test.cjs tests/layout.test.cjs` with Node.js 18+ for source-level checks, or run `scripts/check-repository.ps1` for the build plus checks against source, root HTML, standalone HTML, and the restored self-extract payload. Tests use synthetic AudioBuffer-compatible samples and DOM/media doubles, and inspect real WAV bytes. Layout checks assert the CSS/markup contracts, not rendered geometry. Clip-focus checks model DOM connectivity, visible/enabled targets, and the original event bubbling path; they do not prove native keyboard behavior or on-screen focus visibility. Manually check Help wheel/keyboard scrolling and dismissal, app title visibility and the About disclosures, and Tab navigation through File name, Format, and Quality above the mobile tabs at narrow/short sizes in both languages. Also verify focused Reset returning to Start or the visible current tab, near-second sequence totals, loaded clip Enter/Space activation, repeated reorder including boundaries, Remove/Undo, empty-state focus, and mobile current-tab fallback without stealing newer focus or modal ownership. They do not replace browser layout, native decoder/encoder, listening, offline, or saved-file reopening checks.

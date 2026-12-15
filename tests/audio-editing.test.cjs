@@ -92,8 +92,22 @@ for (const newerOwner of ['field', 'blurred-field', 'modal', 'closed-modal']) te
 for (const [total, expected] of [[5 - 1 / 44100, '0:05'], [4.9994, '0:04'], [4.75, '0:04'], [5 + 1 / 44100, '0:05'], [60 - 1 / 44100, '1:00'], [59.9994, '0:59'], [60.25, '1:00'], [120 - 1 / 44100, '2:00']]) test(`sequence summary rounds ${total} to millisecond precision before showing ${expected}`, () => {
   const h = loadApp(), [clip] = h.seed(); clip.sourceDuration = total; clip.baseEnd = total; clip.trimEnd = total;
   const before = range(clip); h.app.renderClips();
-  assert.equal(h.app.els.sequenceSummary.textContent, `1 clips · ${expected} total`); assert.equal(h.app.totalKeptDuration(), total); assert.deepEqual(range(clip), before);
+  assert.equal(h.app.els.sequenceSummary.textContent, `1 clip · ${expected} total`); assert.equal(h.app.totalKeptDuration(), total); assert.deepEqual(range(clip), before);
   h.app.applyLanguage('ja'); assert.equal(h.app.els.sequenceSummary.textContent, `1件 · 合計 ${expected}`); assert.equal(h.app.totalKeptDuration(), total);
+});
+test('clip list, export count and pending duration agree on singular and plural labels', () => {
+  const h = loadApp();
+  for (const count of [1, 2]) {
+    const [clip] = h.seed(count);
+    clip.sourceDuration = clip.baseEnd = clip.trimEnd = NaN;
+    for (const lang of ['en', 'ja']) {
+      h.app.applyLanguage(lang);
+      const expected = lang === 'ja' ? count + '件' : (count === 1 ? '1 clip' : '2 clips');
+      assert.equal(h.app.els.clipCount.textContent, expected);
+      assert.equal(h.app.els.exportSummaryMain.textContent, expected);
+      assert.ok(h.app.els.sequenceSummary.textContent.startsWith(expected + ' · '));
+    }
+  }
 });
 test('one-sample sequence correction leaves playback floor, exact ranges, and export precision unchanged', () => {
   const h = loadApp(), clips = h.seed(5), last = clips.at(-1); last.trimEnd = 1 - 1 / 44100;
@@ -336,4 +350,62 @@ test('waveform buckets place sample peaks at their proportional positions', () =
   const peaks = h.app.extractPeaks(buffer, 4);
   assert.equal(peaks.length, 4);
   assert.deepEqual(Array.from(peaks), [0, 1, 0, 0]);
+});
+
+// WebCodecs test double: each chunk carries one AAC-LC access unit, not one
+// AudioData input block. Some encoders repeat the whole input duration per unit.
+async function aacExport(samples, language = 'en') {
+  class AudioData { close() {} }
+  class AudioEncoder {
+    static async isConfigSupported() { return { supported: true }; }
+    constructor({ output }) { this.output = output; }
+    configure() {}
+    encode() {}
+    async flush() {
+      for (const n of samples) this.output({
+        byteLength: 2, duration: n == null ? null : Math.round(n * 1e6 / 44100),
+        copyTo(dest) { dest.set([0x55, 0xaa]); }
+      });
+    }
+    close() {}
+  }
+  const h = loadApp({ language, codecs: { AudioData, AudioEncoder } });
+  const [clip] = h.seed();
+  h.app.setTrimRange(clip, 0, 4096 / 44100);
+  h.app.els.outputFormatSelect.value = 'm4a';
+  await h.app.startExport();
+  return h;
+}
+for (const language of ['en', 'ja']) test('invalid AAC block durations cannot be saved; WAV remains usable (' + language + ')', async () => {
+  const h = await aacExport([4096, 4096, 4096, 4096], language);
+  assert.equal(h.app.state.exportResult, null);
+  assert.ok(h.app.els.exportResult.hidden);
+  assert.match(h.app.els.exportError.textContent, /MP3.*WAV/);
+  assert.equal(h.app.els.exportError.textContent, h.app.I18N[language].exportM4aTiming);
+  const other = language === 'en' ? 'ja' : 'en';
+  h.app.applyLanguage(other);
+  assert.equal(h.app.els.exportError.textContent, h.app.I18N[other].exportM4aTiming);
+  assert.equal(h.app.els.exportResult.hidden, true);
+  h.app.downloadExport();
+  assert.equal(h.downloads.length, 0);
+  h.app.els.outputFormatSelect.value = 'wav';
+  h.app.els.outputFormatSelect.dispatch('change');
+  assert.ok(h.app.els.exportError.hidden);
+  const result = await exported(h);
+  assert.equal(result.blob.size, 44 + 4096 * 4);
+});
+for (const [label, frames] of [
+  ['normal', [1024, 1024, 1024, 1024]],
+  ['missing duration', [null, null, null, null]],
+  ['encoder padding', [1024, 1024, 1024, 1024, 1024, 1024]],
+  ['partial final frame', [1024, 1024, 1024, 1024, 512]]
+]) test('AAC timing validation preserves ' + label + ' packets', async () => {
+  const h = await aacExport(frames);
+  assert.ok(h.app.state.exportResult);
+  const bytes = Buffer.from(await h.app.state.exportResult.blob.arrayBuffer());
+  assert.deepEqual(bytes.subarray(bytes.indexOf('mdat') + 4), Buffer.from(frames.flatMap(() => [0x55, 0xaa])));
+  const timing = bytes.indexOf('stts');
+  let samples = 0;
+  for (let i = 0; i < bytes.readUInt32BE(timing + 8); i++) samples += bytes.readUInt32BE(timing + 12 + 8 * i) * bytes.readUInt32BE(timing + 16 + 8 * i);
+  assert.equal(samples, frames.reduce((a, n) => a + (n ?? 1024), 0));
 });
