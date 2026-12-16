@@ -1,13 +1,15 @@
 # Architecture
 
-## v1.0.0 runtime
+## v1.1.0 runtime
 
 ```text
 Local File(s)
    |
    +--> File objects kept in clip state
    |
-   +--> Blob URL --> HTMLAudioElement --> preview
+   +--> temporary Blob URL --> HTMLAudioElement --> duration / original playback
+   |
+   +--> kept ranges --> local PCM16 WAV Blob --> HTMLAudioElement --> prepared preview
    |
    +--> temporary ArrayBuffer --> Web Audio decode --> reduced peak array --> Canvas waveform
    |
@@ -48,6 +50,12 @@ The MP3 encoder is a **build-time** dependency. The generated HTML contains it i
 
 The generated HTML is not an editable source file.
 
-## Sequence preview
+## Duration and preview
 
-`sequenceAudio` is a separate hidden audio element used only for non-destructive whole-sequence and junction previews. It creates one temporary object URL at a time, revokes it before advancing, and never renders or concatenates a new audio file.
+The clip list can show the total without decoding every waveform or starting playback. Background metadata results belong to their original sources; a later result must not change the selected clip, restore a removed clip, or replace a known decoded length.
+
+Untrimmed source playback uses the original file. For a trimmed or split clip, the selected range, a junction or the sequence, prepare the sound in advance. Clip boundaries are measured on each source timeline. Editing and splitting a fragment use times relative to its own start.
+
+The preview renderer decodes sources sequentially and uses the WAV export frame boundaries. It writes 44.1 kHz stereo PCM16 to a temporary local WAV Blob, which `sequenceAudio` plays via an object URL. A junction includes at most two seconds from each side. The sound outside each range is absent from the prepared audio: media events update progress, not cut timing. A cancelled preparation must not start playback later. Release the temporary URL when no longer needed.
+
+Prepared previews require approximately 10.6 MB per minute of playback in addition to decoding memory. They share the classic RIFF size limit with WAV export. If preparation fails, do not substitute playback beyond the selected boundaries.

@@ -5,7 +5,7 @@
 - Name: Audio Cutter & Joiner
 - Japanese name: 音声カット・結合
 - Repository: `ttomohisa/htmlapps-audio-cutter-joiner`
-- Current version: `v1.0.5`
+- Current version: `v1.1.0`
 
 ## Goal
 
@@ -24,7 +24,7 @@ The final product should feel like one continuous clip workflow rather than sepa
 
 This is not a DAW. Do not turn it into a multitrack editor.
 
-Out of scope for v1.0 unless explicitly reconsidered:
+Out of scope unless explicitly reconsidered:
 
 - multitrack mixing
 - recording
@@ -48,7 +48,7 @@ User audio must remain in the browser.
 
 The UI may state `完全ローカル処理 / Fully local processing` only while these conditions remain true.
 
-## v1.0.0 acceptance criteria
+## v1.1.0 acceptance criteria
 
 ### Import
 
@@ -60,7 +60,8 @@ The UI may state `完全ローカル処理 / Fully local processing` only while 
 
 ### Clip list
 
-- Multiple files appear as clips in added order.
+- Multiple files appear as clips in added order. Look up durations in the background, including for files that are not selected. Show the total as soon as every kept duration is known.
+- Late metadata must not change selection, reorder clips, reopen a deleted clip, switch mobile tabs or replace a more accurate duration obtained by decoding.
 - Long filenames truncate without horizontal scrolling.
 - Selecting a clip updates the preview.
 - Removing a clip offers Undo.
@@ -71,7 +72,7 @@ The UI may state `完全ローカル処理 / Fully local processing` only while 
 
 ### Waveform
 
-- The selected file is decoded only for waveform analysis.
+- Inspecting a waveform decodes the selected source, not every imported file. Preview and export may decode their own inputs separately.
 - Waveform peak data is cached; the decoded AudioBuffer is not kept after analysis.
 - Waveform is Canvas-based and responsive.
 - Click/tap seeks the audio.
@@ -91,8 +92,9 @@ The UI may state `完全ローカル処理 / Fully local processing` only while 
 - Precise time fields accept `mm:ss.mmm`, `h:mm:ss.mmm`, or seconds.
 - Start / End can be set from the playhead.
 - Playback is constrained to the kept range.
-- Split at playhead creates two clips referencing the same source `File`.
-- Split fragments reuse cached source waveform peak data.
+- The split position follows the playhead. Direct time entry and ±0.1 second adjustments use the current fragment’s local timeline, without changing trim boundaries.
+- Moving the split point alone does not change the sequence, replace Undo or invalidate a saved result. A successful split creates two clips referencing the same source `File`.
+- Split fragments reuse cached source waveform peak data. Prefix their names with part numbers in source order, independent of playback order, so even equally long fragments with truncated file names remain distinguishable when reordered.
 - Delete, split, and trim changes provide one-step Undo.
 - Reset trim restores the selected clip's exact base boundaries, with one-step Undo. Split fragments restore only their own range. Unknown ranges and already-reset clips disable the action without replacing Undo.
 - Reset stops preview and preserves clip/source identity, order, source File objects and cached peaks.
@@ -102,12 +104,14 @@ The UI may state `完全ローカル処理 / Fully local processing` only while 
 ### Joiner
 
 - Clip order defines the final playback order.
-- Desktop supports drag-and-drop reordering from a dedicated drag handle.
+- Drag a clip card to change its position. On touch, press and hold before dragging; normal taps select, and a swipe before the hold scrolls. Buttons must not initiate dragging.
+- Show the prospective position before committing on release. Cancelled moves and unchanged positions do not alter order, Undo or the current export.
 - Up / Down buttons provide an explicit reorder fallback on touch devices and for keyboard users.
 - Reordering is non-destructive and supports one-step Undo.
-- Sequence preview plays every clip in the current list order and respects each kept range.
+- Sequence preview plays every clip in the current list order. Prepared playback uses the WAV export frame boundaries, so no audio outside the kept range is played while waiting for an event or the next source.
 - Junction preview plays approximately the final 2 seconds of the selected clip followed by the first 2 seconds of the next clip.
-- Starting another edit or preview stops sequence playback so two audio elements do not play at once.
+- Starting another edit or preview stops sequence playback so two audio elements do not play at once. A late decode must not restart a cancelled preview.
+- If the selected ranges cannot be prepared, stop and explain the failure rather than reverting to unbounded playback.
 - Total sequence duration is shown when duration metadata is available for all clips. Its whole-second summary rounds the total to millisecond display precision before truncating seconds, avoiding one-sample boundary undercounts without changing exact ranges, playback timing, or export.
 
 ### File information
@@ -136,7 +140,7 @@ Smartphone:
 - no horizontal scroll
 - no fixed UI covering the active content, including keyboard-focused export controls
 - the narrow header wraps the app title as needed while keeping language and Help actions visible
-- selecting a clip moves to Waveform view
+- selecting a clip opens Edit; a pending load must not redirect a user who switches tabs
 - controls remain large enough for touch
 
 ### Help dialog
@@ -169,4 +173,4 @@ Smartphone:
 
 ## Stable-release scope
 
-v1.0.0 establishes the current cutter/joiner workflow as the stable baseline. Future additions should preserve the simple single-track workflow and remain optional. Candidates such as fade in/out, crossfade, or per-clip volume require a separate product decision and are not part of the v1.0.0 contract.
+v1.0.0 establishes the current cutter/joiner workflow as the stable baseline. Future additions should preserve the simple single-track workflow and remain optional. Candidates such as fade in/out, crossfade, or per-clip volume require a separate product decision and are not part of the current contract.

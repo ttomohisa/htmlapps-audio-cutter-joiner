@@ -101,7 +101,7 @@ function loadApp({ language = 'en', savedLanguage = null, storageThrows = false,
     const begun = new Promise(r => { started = r; });
     const pending = new Promise((r, j) => { resolve = r; reject = j; });
     nextDecode = () => { started(); return pending; };
-    return { begun, resolve: () => resolve(decoded), reject };
+    return { begun, resolve: (audio = decoded) => resolve(audio), reject };
   }
   function delayMetadata() {
     let resolve, started; const begun = new Promise(r => { started = r; });

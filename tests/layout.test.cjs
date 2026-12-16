@@ -167,3 +167,45 @@ test('a keyboard-focused Undo remains visible after the toast timer', () => {
   assert.equal(active.opacity, '1');
   assert.equal(active.transform, 'translateY(0)');
 });
+
+test('clip reorder instructions follow language and only appear with multiple clips', async () => {
+  const h = loadApp({ width: 320, language: 'ja' });
+  const hint = h.elements.get('clipReorderHint');
+  h.seed(1);
+  assert.equal(hint.hidden, true);
+  h.seed(2);
+  assert.equal(hint.hidden, false);
+  assert.equal(hint.querySelector('.phone-only').textContent, '長押しして並べ替え');
+  h.app.applyLanguage('en');
+  assert.equal(hint.querySelector('.desktop-only').textContent, 'Drag to reorder');
+  h.app.removeClip('clip-0');
+  assert.equal(hint.hidden, true);
+  await h.app.undoLast();
+  assert.equal(hint.hidden, false);
+});
+
+test('the keyboard grip reorders duplicate names without selecting or resetting trim', async () => {
+  const h = loadApp();
+  const clips = h.seed(3);
+  clips.forEach(clip => { clip.file.name = 'same.wav'; });
+  h.app.setTrimRange(clips[1], .2, .8);
+  const pressGrip = async key => {
+    const control = h.app.els.clipList.children.find(row => row.dataset.id === 'clip-1').querySelector('.clip-grip');
+    control.focus();
+    await h.press(control, key);
+    assert.equal(h.document.activeElement.dataset.clipAction, 'grip');
+    assert.equal(h.document.activeElement.closest('.clip-item').dataset.id, 'clip-1');
+  };
+  await pressGrip('ArrowUp');
+  assert.equal(h.app.state.clips[0].id, 'clip-1');
+  assert.equal(h.app.state.selectedId, 'clip-0');
+  const action = h.app.state.undo;
+  await pressGrip('ArrowUp');
+  assert.equal(h.app.state.undo, action, 'boundary movement is not another edit');
+  await h.app.undoLast();
+  assert.equal(h.app.state.clips[1].id, 'clip-1');
+  assert.equal(h.app.state.clips[1].trimStart, .2);
+  assert.equal(h.app.state.clips[1].trimEnd, .8);
+  await pressGrip('ArrowDown');
+  assert.equal(h.app.state.clips[2].id, 'clip-1');
+});

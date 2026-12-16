@@ -81,6 +81,7 @@ async function main() {
   fs.mkdirSync(artifacts, {recursive:true});
   const browser = await chromium.launch();
   try {
+    await require('./clip-reorder.browser.cjs')(browser);
     const cases = [];
     for (const language of ['ja', 'en']) {
       for (const [width, height] of [[1360,900], [PHONE_WIDTH + 1,568], [PHONE_WIDTH,568], [320,568], [393,252]]) cases.push({file:'dist/index.html', language, width, height});
@@ -132,7 +133,11 @@ async function main() {
         const finalItem = body.locator('.build-details > summary');
         const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
         assert.ok(finalBox && bodyBox && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help guidance reachable');
-        assert.equal(await body.locator('[data-i18n="howDrag"]').isVisible(), width > PHONE_WIDTH, label + ': reorder hint');
+        assert.equal(await body.locator('[data-i18n="howDrag"]').isVisible(), width > PHONE_WIDTH, label + ': desktop reorder hint');
+        assert.equal(await body.locator('[data-i18n="howHold"]').isVisible(), width <= PHONE_WIDTH, label + ': touch reorder hint');
+        const reorderHelp = body.locator('[data-i18n="howDrag"]:visible, [data-i18n="howHold"]:visible');
+        assert.equal(await reorderHelp.count(), 1, label + ': one device-appropriate reorder hint');
+        assert.ok((await reorderHelp.innerText()).trim(), label + ': translated reorder hint');
         const beforeAudio = await page.locator('#audio').evaluate(el => ({paused:el.paused, time:el.currentTime}));
         await finalItem.focus();
         await page.keyboard.press('ArrowRight');

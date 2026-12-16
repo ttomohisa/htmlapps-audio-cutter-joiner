@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-16
+
+- Keep trimmed playback and junction previews within the same audio frames as WAV export. Previously a delayed playback event could let a short piece of discarded audio play at a cut.
+- Type a split time or move it by 0.1 seconds in either direction. Keep the time controls together and make the start and end actions less prominent.
+- Read clip durations after import so the total can appear without playing the sequence or selecting each clip.
+- Reorder by dragging the clip itself, or by pressing and holding on a touch screen. Keep the Up and Down buttons and one-step Undo. Number split parts by their position in the original file so they remain identifiable when moved.
 
 - Stop M4A export if an AAC encoder reports oversized frame durations. Offer MP3/WAV instead of saving a file with an invalid timeline.
 - Remove the duplicate hero and header version. Move version, UTC build time, and offline app and encoder license texts to About in Help. Keep a compact footer on desktop.
