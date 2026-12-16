@@ -92,8 +92,22 @@ for (const newerOwner of ['field', 'blurred-field', 'modal', 'closed-modal']) te
 for (const [total, expected] of [[5 - 1 / 44100, '0:05'], [4.9994, '0:04'], [4.75, '0:04'], [5 + 1 / 44100, '0:05'], [60 - 1 / 44100, '1:00'], [59.9994, '0:59'], [60.25, '1:00'], [120 - 1 / 44100, '2:00']]) test(`sequence summary rounds ${total} to millisecond precision before showing ${expected}`, () => {
   const h = loadApp(), [clip] = h.seed(); clip.sourceDuration = total; clip.baseEnd = total; clip.trimEnd = total;
   const before = range(clip); h.app.renderClips();
-  assert.equal(h.app.els.sequenceSummary.textContent, `1 clips · ${expected} total`); assert.equal(h.app.totalKeptDuration(), total); assert.deepEqual(range(clip), before);
+  assert.equal(h.app.els.sequenceSummary.textContent, `1 clip · ${expected} total`); assert.equal(h.app.totalKeptDuration(), total); assert.deepEqual(range(clip), before);
   h.app.applyLanguage('ja'); assert.equal(h.app.els.sequenceSummary.textContent, `1件 · 合計 ${expected}`); assert.equal(h.app.totalKeptDuration(), total);
+});
+test('clip list, export count and pending duration agree on singular and plural labels', () => {
+  const h = loadApp();
+  for (const count of [1, 2]) {
+    const [clip] = h.seed(count);
+    clip.sourceDuration = clip.baseEnd = clip.trimEnd = NaN;
+    for (const lang of ['en', 'ja']) {
+      h.app.applyLanguage(lang);
+      const expected = lang === 'ja' ? count + '件' : (count === 1 ? '1 clip' : '2 clips');
+      assert.equal(h.app.els.clipCount.textContent, expected);
+      assert.equal(h.app.els.exportSummaryMain.textContent, expected);
+      assert.ok(h.app.els.sequenceSummary.textContent.startsWith(expected + ' · '));
+    }
+  }
 });
 test('one-sample sequence correction leaves playback floor, exact ranges, and export precision unchanged', () => {
   const h = loadApp(), clips = h.seed(5), last = clips.at(-1); last.trimEnd = 1 - 1 / 44100;
@@ -144,8 +158,8 @@ test('real WAV bytes reflect trim and reset while original channel samples stay 
 });
 test('sequence and junction preview boundaries continue to respect kept ranges', async () => {
   const h = loadApp(); const [a, b] = h.seed(2); h.app.setTrimRange(a, .1, .7); h.app.setTrimRange(b, .2, .9);
-  const segments = h.app.buildJunctionSegments(); assert.equal(segments.length, 2); assert.deepEqual({ ...h.app.segmentBounds(segments[0], a) }, { start: .1, end: .7 }); assert.deepEqual({ ...h.app.segmentBounds(segments[1], b) }, { start: .2, end: .9 });
-  await h.app.startSequence(h.app.buildAllSegments(), 'all'); assert.equal(h.app.state.sequencePlaying, true); assert.equal(h.app.els.sequenceAudio.currentTime, .1); reset(h); assert.equal(h.app.state.sequencePlaying, false);
+  const segments = h.app.buildJunctionSegments(); assert.equal(segments.length, 2); assert.deepEqual({ ...h.app.segmentBounds(segments[0], a) }, { start: .1, offset: 0, frames: 26460 }); assert.deepEqual({ ...h.app.segmentBounds(segments[1], b) }, { start: .2, offset: 0, frames: 30870 });
+  await h.app.startSequence(h.app.buildAllSegments(), 'all'); assert.equal(h.app.state.sequencePlaying, true); assert.equal(h.app.els.sequenceAudio.currentTime, 0); reset(h); assert.equal(h.app.state.sequencePlaying, false);
 });
 test('M4A remains disabled without WebCodecs and WAV remains available', () => {
   const h = loadApp(); h.seed(); h.app.els.outputFormatSelect.value = 'm4a'; h.app.els.outputFormatSelect.dispatch('change'); assert.equal(h.app.state.m4aSupported, false); assert.equal(h.app.els.exportButton.disabled, true); h.app.els.outputFormatSelect.value = 'wav'; h.app.els.outputFormatSelect.dispatch('change'); assert.equal(h.app.els.exportButton.disabled, false);
@@ -301,7 +315,7 @@ test('removing the last clip prevents its pending waveform from restoring the ed
   assert.equal(h.app.els.analysisState.hidden, true);
 });
 
-test('interrupted playback from an older segment does not stop the next segment', async () => {
+test('interrupted playback from an older preview does not stop the replacement', async () => {
   const h = loadApp(); h.seed(2);
   let firstReject, attempts = 0;
   const audio = h.app.els.sequenceAudio, nativePlay = audio.play;
@@ -313,13 +327,18 @@ test('interrupted playback from an older segment does not stop the next segment'
   const started = h.app.startSequence(h.app.buildAllSegments(), 'all');
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(typeof firstReject, 'function');
-  audio.dispatch('ended');
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.app.state.sequenceIndex, 1);
+  const old = audio.src;
+  await h.app.els.previewJunctionButton.click();
+  const replacement = audio.src;
+  assert.notEqual(old, replacement);
+  assert.ok(h.revoked.includes(old));
+  audio.dispatch('ended'); // queued event, not the current player's ended state
   firstReject(new Error('old play interrupted'));
   await started;
   assert.equal(h.app.state.sequencePlaying, true);
-  assert.equal(h.app.state.sequenceIndex, 1);
+  assert.equal(h.app.state.sequenceMode, 'junction');
+  assert.equal(audio.src, replacement);
+  assert.equal(audio.paused, false);
 });
 
 test('classic WAV header rejects lengths that overflow the RIFF size field', () => {
@@ -336,4 +355,330 @@ test('waveform buckets place sample peaks at their proportional positions', () =
   const peaks = h.app.extractPeaks(buffer, 4);
   assert.equal(peaks.length, 4);
   assert.deepEqual(Array.from(peaks), [0, 1, 0, 0]);
+});
+
+// WebCodecs test double: each chunk carries one AAC-LC access unit, not one
+// AudioData input block. Some encoders repeat the whole input duration per unit.
+async function aacExport(samples, language = 'en') {
+  class AudioData { close() {} }
+  class AudioEncoder {
+    static async isConfigSupported() { return { supported: true }; }
+    constructor({ output }) { this.output = output; }
+    configure() {}
+    encode() {}
+    async flush() {
+      for (const n of samples) this.output({
+        byteLength: 2, duration: n == null ? null : Math.round(n * 1e6 / 44100),
+        copyTo(dest) { dest.set([0x55, 0xaa]); }
+      });
+    }
+    close() {}
+  }
+  const h = loadApp({ language, codecs: { AudioData, AudioEncoder } });
+  const [clip] = h.seed();
+  h.app.setTrimRange(clip, 0, 4096 / 44100);
+  h.app.els.outputFormatSelect.value = 'm4a';
+  await h.app.startExport();
+  return h;
+}
+for (const language of ['en', 'ja']) test('invalid AAC block durations cannot be saved; WAV remains usable (' + language + ')', async () => {
+  const h = await aacExport([4096, 4096, 4096, 4096], language);
+  assert.equal(h.app.state.exportResult, null);
+  assert.ok(h.app.els.exportResult.hidden);
+  assert.match(h.app.els.exportError.textContent, /MP3.*WAV/);
+  assert.equal(h.app.els.exportError.textContent, h.app.I18N[language].exportM4aTiming);
+  const other = language === 'en' ? 'ja' : 'en';
+  h.app.applyLanguage(other);
+  assert.equal(h.app.els.exportError.textContent, h.app.I18N[other].exportM4aTiming);
+  assert.equal(h.app.els.exportResult.hidden, true);
+  h.app.downloadExport();
+  assert.equal(h.downloads.length, 0);
+  h.app.els.outputFormatSelect.value = 'wav';
+  h.app.els.outputFormatSelect.dispatch('change');
+  assert.ok(h.app.els.exportError.hidden);
+  const result = await exported(h);
+  assert.equal(result.blob.size, 44 + 4096 * 4);
+});
+for (const [label, frames] of [
+  ['normal', [1024, 1024, 1024, 1024]],
+  ['missing duration', [null, null, null, null]],
+  ['encoder padding', [1024, 1024, 1024, 1024, 1024, 1024]],
+  ['partial final frame', [1024, 1024, 1024, 1024, 512]]
+]) test('AAC timing validation preserves ' + label + ' packets', async () => {
+  const h = await aacExport(frames);
+  assert.ok(h.app.state.exportResult);
+  const bytes = Buffer.from(await h.app.state.exportResult.blob.arrayBuffer());
+  assert.deepEqual(bytes.subarray(bytes.indexOf('mdat') + 4), Buffer.from(frames.flatMap(() => [0x55, 0xaa])));
+  const timing = bytes.indexOf('stts');
+  let samples = 0;
+  for (let i = 0; i < bytes.readUInt32BE(timing + 8); i++) samples += bytes.readUInt32BE(timing + 12 + 8 * i) * bytes.readUInt32BE(timing + 16 + 8 * i);
+  assert.equal(samples, frames.reduce((a, n) => a + (n ?? 1024), 0));
+});
+
+// Native media metadata, never playback or a full decode, supplies unselected lengths.
+function durationHarness(durations) {
+  const h = loadApp(), create = h.document.createElement, probes = [];
+  h.document.createElement = tag => {
+    const el = create(tag);
+    if (tag.toLowerCase() === 'audio') {
+      el.duration = durations[probes.length];
+      probes.push(el);
+    }
+    return el;
+  };
+  return { ...h, probes };
+}
+test('import populates all durations before preview or export without decoding the other clips', async () => {
+  const h = durationHarness([1.25, 2.75, 4, 5]), files = Array.from({ length: 5 }, (_, i) => h.file(i + '.wav'));
+  let reads = 0;
+  for (const f of files.slice(1)) f.arrayBuffer = () => { reads++; throw new Error('Unexpected decode'); };
+  const pending = h.app.addFiles(files);
+  assert.ok(h.probes.length <= 2);
+  await pending; await flush();
+  assert.equal(h.app.totalKeptDuration(), 14);
+  assert.equal(h.app.els.sequenceSummary.textContent, '5 clips · 0:14 total');
+  assert.equal(h.app.els.exportSummaryTime.textContent, '0:14.000 total');
+  assert.equal(h.probes.length, 4);
+  assert.ok(h.probes.every(probe => probe.preload === 'metadata' && probe.muted && probe.paused));
+  assert.equal(reads, 0);
+  assert.equal(h.urls.size, 1, 'only the selected file URL remains');
+  assert.ok(h.app.els.audio.paused && h.app.els.sequenceAudio.paused);
+  assert.ok(h.app.state.clips.slice(1).every(clip => clip.peaks === null));
+  assert.deepEqual(h.errors, []);
+});
+test('a probe updates only its duration, not the selected row, focus, draft or existing trim', async () => {
+  const h = durationHarness([2]), [first] = h.seed();
+  const gate = h.delayMetadata();
+  await h.app.addFiles([h.file()]);
+  assert.equal(h.probes.length, 1); await gate.begun;
+  h.app.setTrimRange(first, .15, .9);
+  const remaining = h.app.state.clips[1], button = action(h, remaining.id, 'up'), undo = h.app.state.undo;
+  button.focus(); h.app.els.trimStartInput.value = '00:00.2';
+  gate.resolve(); await flush();
+  assert.equal(h.app.totalKeptDuration(), 2.75);
+  assert.equal(h.app.els.exportSummaryTime.textContent, '0:02.750 total');
+  assert.equal(row(h, remaining.id).querySelector('[data-duration]').textContent, '0:02.000');
+  assert.ok(h.document.activeElement === button);
+  assert.equal(h.app.els.trimStartInput.value, '00:00.2');
+  assert.ok(h.app.state.undo === undo);
+});
+test('removal cancels an active probe; an old event cannot change the restored clip after Undo', async () => {
+  const h = durationHarness([12]); h.seed();
+  const gate = h.delayMetadata();
+  await h.app.addFiles([h.file()]);
+  assert.equal(h.probes.length, 1);
+  const removed = h.app.state.clips[1];
+  h.app.removeClip(removed.id);
+  assert.equal(h.urls.size, 0);
+  assert.equal(h.app.totalKeptDuration(), 1);
+  await h.app.undoLast();
+  assert.equal(h.app.totalKeptDuration(), 2);
+  gate.resolve(); await flush();
+  assert.equal(h.app.totalKeptDuration(), 2);
+  assert.equal(removed.sourceDuration, 1);
+  assert.equal(h.urls.size, 1);
+});
+test('zero, infinite or failed metadata never masquerade as a known or partial total', async () => {
+  const h = durationHarness([0, Infinity, NaN]); h.seed();
+  await h.app.addFiles([h.file(), h.file(), h.file()]); await flush();
+  for (let i = 0; i < 3; i++) {
+    h.probes[i].dispatch('error'); await flush();
+  }
+  assert.equal(h.probes.length, 3);
+  assert.equal(h.urls.size, 0);
+  assert.ok(Number.isNaN(h.app.totalKeptDuration()));
+  assert.match(h.app.els.sequenceSummary.textContent, /unknown/i);
+  assert.match(h.app.els.exportSummaryTime.textContent, /unknown/i);
+  const bad = h.app.state.clips[1];
+  assert.match(row(h, bad.id).querySelector('[data-duration]').textContent, /unknown/i);
+  h.app.applyLanguage('ja');
+  assert.match(h.app.els.sequenceSummary.textContent, /不明/);
+  assert.match(row(h, bad.id).querySelector('[data-duration]').textContent, /不明/);
+  for (const clip of h.app.state.clips.slice(1)) h.app.removeClip(clip.id);
+  assert.equal(h.app.totalKeptDuration(), 1);
+});
+test('switching away mid-load still discovers the previous clip duration without moving tabs back', async () => {
+  const h = loadApp({ width: 320 }), gate = h.delayMetadata();
+  const initial = h.app.addFiles([h.file('A.wav'), h.file('B.wav')]);
+  await gate.begun;
+  const changing = h.app.selectClip(h.app.state.clips[1].id);
+  h.app.setMobilePage('clips');
+  await changing;
+  gate.resolve(); await initial; await flush();
+  assert.equal(h.app.state.mobilePage, 'clips');
+  assert.equal(h.app.totalKeptDuration(), 2);
+  assert.equal(h.urls.size, 1);
+});
+test('a late waveform must not reset a user seek or force navigation back to Edit', async () => {
+  const h = loadApp({ width: 320 }), gate = h.delayDecode();
+  const pending = h.app.addFiles([h.file()]);
+  await gate.begun;
+  h.app.els.seekRange.value = '420'; h.app.els.seekRange.dispatch('input');
+  h.app.setMobilePage('export');
+  gate.resolve(); await pending;
+  assert.equal(h.app.state.mobilePage, 'export');
+  assert.equal(h.app.els.audio.currentTime, .42);
+});
+test('the millisecond total carries correctly across a minute', () => {
+  const h = loadApp(), [clip] = h.seed();
+  clip.sourceDuration = clip.baseEnd = clip.trimEnd = 60 - 1 / 44100;
+  h.app.renderClips();
+  assert.equal(h.app.els.exportSummaryTime.textContent, '1:00.000 total');
+  assert.equal(h.app.els.sequenceSummary.textContent, '1 clip · 1:00 total');
+});
+
+function editSplit(h, value) {
+  const input = h.app.els.splitTimeInput;
+  assert.ok(input, 'playhead must be editable');
+  input.focus(); input.value = value; input.dispatch('input');
+  return input;
+}
+test('typed split position and 0.1 second steps seek without consuming Undo or invalidating output', async () => {
+  const h = loadApp(), [clip] = h.seed();
+  h.app.setTrimRange(clip, .2234, .7781);
+  const undo = h.app.state.undo, result = await exported(h);
+  const input = editSplit(h, '0,625');
+  await h.press(input, 'Enter');
+  assert.equal(input.value, '00:00.625');
+  assert.equal(h.app.els.audio.currentTime, .625);
+  h.app.els.splitBackButton.click();
+  assert.equal(input.value, '00:00.525');
+  for (let i = 0; i < 4; i++) h.app.els.splitBackButton.click();
+  assert.equal(h.app.els.audio.currentTime, .2234);
+  for (let i = 0; i < 6; i++) h.app.els.splitForwardButton.click();
+  assert.equal(h.app.els.audio.currentTime, .7781);
+  editSplit(h, '7.3').dispatch('change');
+  assert.equal(h.app.els.audio.currentTime, .7781);
+  await h.app.els.splitButton.click();
+  assert.equal(h.app.state.clips.length, 1);
+  assert.ok(h.app.state.undo === undo && h.app.state.exportResult === result);
+  assert.deepEqual(range(clip), [.2234, .7781]);
+});
+test('a split in a split fragment uses fragment-relative time and can be undone', async () => {
+  const h = loadApp(), [original] = h.seed();
+  editSplit(h, '00:00.350').dispatch('change');
+  await h.app.els.splitButton.click();
+  const right = h.app.state.clips[1];
+  assert.deepEqual(range(right), [.35, 1]);
+  h.app.setTrimRange(right, .4, .9);
+  editSplit(h, '0:00:00.250').dispatch('change');
+  await h.app.els.splitButton.click();
+  assert.equal(h.app.state.clips.length, 3);
+  const [a, b, c] = h.app.state.clips;
+  assert.deepEqual(range(a), [0, .35]);
+  assert.deepEqual(range(b), [.4, .6]);
+  assert.deepEqual(range(c), [.6, .9]);
+  assert.ok([a, b, c].every(clip => clip.file === original.file && clip.peaks === original.peaks));
+  await h.app.undoLast();
+  assert.ok(h.app.state.clips[1] === right);
+  assert.deepEqual(range(right), [.4, .9]);
+});
+test('ambiguous timestamps cannot silently split at an earlier valid playhead; Escape cancels', async () => {
+  const h = loadApp(); h.seed();
+  h.app.els.audio.currentTime = .5;
+  for (const bad of ['', '-0.1', '1.2:05', '1:60', '0:70:01', '1e-1', '0..1', '0:00:', 'abc']) {
+    const input = editSplit(h, bad);
+    input.dispatch('change');
+    await h.app.els.splitButton.click();
+    assert.equal(h.app.state.clips.length, 1, bad);
+    assert.equal(h.app.els.audio.currentTime, .5);
+    assert.equal(input.getAttribute('aria-invalid'), 'true');
+    await h.press(input, 'Escape');
+    assert.equal(input.value, '00:00.500');
+    assert.notEqual(input.getAttribute('aria-invalid'), 'true');
+  }
+});
+test('composition, arrow shortcuts and time updates do not submit or overwrite a draft', async () => {
+  const h = loadApp(), [clip] = h.seed(); await h.app.selectClip(clip.id);
+  const field = editSplit(h, '０．４');
+  field.dispatch('compositionstart');
+  field.dispatch('keydown', { key: 'Enter', isComposing: true });
+  h.app.els.audio.dispatch('timeupdate');
+  assert.equal(field.value, '０．４');
+  assert.equal(h.app.els.audio.currentTime, 0);
+  assert.ok(h.document.activeElement === field);
+  field.dispatch('compositionend');
+  field.dispatch('keydown', { key: 'Enter', keyCode: 229 });
+  await h.press(field, 'ArrowRight'); await h.press(field, ' ');
+  assert.equal(h.app.els.audio.currentTime, 0);
+  assert.ok(h.app.els.audio.paused);
+  await h.press(field, 'Enter');
+  assert.equal(h.app.els.audio.currentTime, .4);
+  assert.equal(h.app.state.clips.length, 1);
+});
+test('exactly 50 ms is valid for both a trim and either side of a split', async () => {
+  const h = loadApp(), [clip] = h.seed();
+  assert.ok(h.app.setTrimRange(clip,.4,.45));
+  assert.deepEqual(range(clip), [.4, .45]);
+  h.app.setTrimRange(clip,.4,.5);
+  editSplit(h,'0.45').dispatch('change');
+  await h.app.els.splitButton.click();
+  assert.equal(h.app.state.clips.length, 2);
+  assert.deepEqual(range(h.app.state.clips[0]), [.4, .45]);
+  assert.deepEqual(range(h.app.state.clips[1]), [.45, .5]);
+});
+test('unknown duration disables split operations, including the direct handler', async () => {
+  const h = loadApp(), [clip] = h.seed();
+  clip.sourceDuration = clip.baseEnd = clip.trimEnd = NaN;
+  h.app.els.audio.currentTime = .4; h.app.renderSelectedMeta();
+  await h.app.splitAtPlayhead();
+  assert.equal(h.app.state.clips.length, 1);
+  for (const id of ['splitTimeInput', 'splitButton', 'splitForwardButton', 'splitBackButton']) assert.ok(h.app.els[id]?.disabled, id);
+});
+test('a delayed durationchange can supply a valid duration after initially reporting zero', async () => {
+  const h = durationHarness([0, Infinity]); h.seed();
+  await h.app.addFiles([h.file(), h.file()]); await flush();
+  assert.ok(Number.isNaN(h.app.totalKeptDuration()));
+  for (const media of h.probes) { media.duration = 2.125; media.dispatch('durationchange'); }
+  assert.equal(h.app.totalKeptDuration(), 5.25);
+  assert.equal(h.urls.size, 0);
+  assert.equal(h.app.els.exportSummaryTime.textContent, '0:05.250 total');
+});
+test('an explicit slider seek supersedes an invalid typed position', () => {
+  const h = loadApp(); h.seed();
+  const input = editSplit(h, '1:60'); input.dispatch('change');
+  h.app.els.seekRange.value = '625'; h.app.els.seekRange.dispatch('input');
+  assert.equal(input.value, '00:00.625');
+  assert.notEqual(input.getAttribute('aria-invalid'), 'true');
+  assert.ok(h.app.els.splitError.hidden);
+});
+test('waveform completion preserves an in-progress Start field', async () => {
+  const h = loadApp(), gate = h.delayDecode();
+  const pending = h.app.addFiles([h.file()]); await gate.begun;
+  const field = h.app.els.trimStartInput;
+  field.focus(); field.value = '0.2'; field.dispatch('input');
+  gate.resolve(); await pending;
+  assert.ok(h.document.activeElement === field);
+  assert.equal(field.value, '0.2');
+  field.dispatch('change');
+  assert.deepEqual(range(h.app.state.clips[0]), [.2, 1]);
+});
+test('unavailable durations do not display a fabricated zero endpoint', async () => {
+  const h = loadApp(), [clip] = h.seed();
+  clip.sourceDuration = clip.baseEnd = clip.trimEnd = NaN;
+  h.app.renderSelectedMeta();
+  assert.equal(h.app.els.trimEndInput.value, '');
+  assert.ok(h.app.els.setEndButton.disabled);
+});
+
+test('equal-length fragments keep their original part numbers when reordered', async () => {
+  const h = loadApp({ language: 'en' });
+  h.seed();
+  h.app.els.audio.currentTime = .5;
+  await h.app.splitAtPlayhead();
+  const { clips } = h.app.state;
+  const [first, second] = clips;
+  first.file.name = 'interview-'.repeat(12) + '.wav';
+  h.app.renderClips();
+  const labels = () => h.app.els.clipList.querySelectorAll('.clip-name').map(el => el.textContent);
+  const name = first.file.name;
+  assert.deepEqual(labels(), ['Part 1 · ' + name, 'Part 2 · ' + name]);
+  h.app.reorderClip(second.id, first.id, false);
+  assert.equal(h.app.state.clips[0].id, second.id);
+  assert.deepEqual(labels(), ['Part 2 · ' + name, 'Part 1 · ' + name]);
+  assert.equal(h.app.els.currentName.textContent, 'Part 2 · ' + name);
+  h.app.applyLanguage('ja');
+  assert.deepEqual(labels(), ['区間 2 · ' + name, '区間 1 · ' + name]);
+  await h.app.undoLast();
+  assert.deepEqual(labels(), ['区間 1 · ' + name, '区間 2 · ' + name]);
 });

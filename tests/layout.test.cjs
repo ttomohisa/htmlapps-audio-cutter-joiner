@@ -50,7 +50,7 @@ test('Help shares its safe-area viewport height between fixed header and scrolla
   assert.doesNotMatch(css, /#helpDialog\s*\{[^}]*display\s*:\s*flex/, 'Closed Help must retain native hidden behavior');
 });
 
-test('narrow header wraps the title and version while utility actions stay unshrunk', () => {
+test('narrow header wraps the title while utility actions stay unshrunk', () => {
   const narrow = media(style(), 'max-width: 420px');
   const title = declarations(narrow, '.brand-name');
   assert.equal(title.display, 'flex');
@@ -58,10 +58,6 @@ test('narrow header wraps the title and version while utility actions stay unshr
   assert.equal(title['white-space'], 'normal');
   assert.equal(title.overflow, 'visible');
   assert.equal(declarations(narrow, '.brand-name > [data-i18n="appName"]')['overflow-wrap'], 'anywhere');
-  const badge = declarations(narrow, '.version-badge');
-  assert.equal(badge.flex, '0 0 auto');
-  assert.equal(badge['margin-left'], '0');
-  assert.equal(badge['white-space'], 'nowrap');
   assert.equal(declarations(narrow, '.header-actions').flex, '0 0 auto');
 });
 
@@ -92,7 +88,7 @@ test('phone hides the informational local-processing badge while desktop retains
 
 test('phone shows only intro description before import and hides intro while clips exist', async () => {
   const css = style(), phone = media(css, 'max-width: 720px');
-  assert.equal(declarations(phone, '.page-intro h2').display, 'none');
+  assert.doesNotMatch(loadApp().html, /id="heroTitle"/);
   assert.equal(declarations(phone, '.page-intro.has-clips').display, 'none');
   assert.equal(declarations(css, '.page-intro').display, 'flex', 'desktop introduction stays visible');
 
@@ -110,11 +106,9 @@ test('phone shows only intro description before import and hides intro while cli
 test('phone uses one content panel and separates secondary tools without nested cards', () => {
   const phone = media(style(), 'max-width: 720px');
   const workspace = declarations(phone, '.workspace');
-  assert.equal(workspace.border, '0');
-  assert.equal(workspace['box-shadow'], 'none');
-  assert.equal(workspace.background, 'transparent');
-  assert.equal(workspace.padding, '0');
-  assert.equal(declarations(phone, '.workspace-head').display, 'none');
+  assert.ok(!['border', 'box-shadow', 'background', 'padding'].some(key => key in workspace));
+  assert.doesNotMatch(style().split('@media')[0], /\.workspace\s*\{/, 'do not add an outer desktop card');
+  assert.doesNotMatch(loadApp().html, /class="workspace-head"/);
   const sequence = declarations(phone, '.sequence-panel');
   assert.equal(sequence.border, '0');
   assert.equal(sequence['border-top'], '1px solid var(--line)');
@@ -158,4 +152,60 @@ test('phone layouts hide only the informational footer and preserve editing tabs
   assert.equal(declarations(phone, '.mobile-tabs').position, 'fixed');
   assert.equal(declarations(phone, '.main').padding, '18px 12px calc(88px + env(safe-area-inset-bottom))');
   assert.doesNotMatch(loadApp().html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /<(?:button|input|select)\b/);
+});
+
+test('picker has visible keyboard focus, a desktop down arrow, and no phone drop instructions', () => {
+  const css = style(), phone = media(css, 'max-width: 720px');
+  assert.match(declarations(css, '.drop-zone:has(input:focus-visible)').outline, /solid/);
+  assert.equal(declarations(phone, '.drop-icon, .drop-copy, .desktop-only').display, 'none');
+  assert.equal(declarations(css, '.button.drop-action')['min-height'], '44px');
+  assert.match(loadApp().html, /<span class="drop-icon"[^>]*><svg[^>]*><use href="#i-drop"/);
+});
+
+test('a keyboard-focused Undo remains visible after the toast timer', () => {
+  const active = declarations(style(), '.app-toast.show, .app-toast:focus-within');
+  assert.equal(active.opacity, '1');
+  assert.equal(active.transform, 'translateY(0)');
+});
+
+test('clip reorder instructions follow language and only appear with multiple clips', async () => {
+  const h = loadApp({ width: 320, language: 'ja' });
+  const hint = h.elements.get('clipReorderHint');
+  h.seed(1);
+  assert.equal(hint.hidden, true);
+  h.seed(2);
+  assert.equal(hint.hidden, false);
+  assert.equal(hint.querySelector('.phone-only').textContent, '長押しして並べ替え');
+  h.app.applyLanguage('en');
+  assert.equal(hint.querySelector('.desktop-only').textContent, 'Drag to reorder');
+  h.app.removeClip('clip-0');
+  assert.equal(hint.hidden, true);
+  await h.app.undoLast();
+  assert.equal(hint.hidden, false);
+});
+
+test('the keyboard grip reorders duplicate names without selecting or resetting trim', async () => {
+  const h = loadApp();
+  const clips = h.seed(3);
+  clips.forEach(clip => { clip.file.name = 'same.wav'; });
+  h.app.setTrimRange(clips[1], .2, .8);
+  const pressGrip = async key => {
+    const control = h.app.els.clipList.children.find(row => row.dataset.id === 'clip-1').querySelector('.clip-grip');
+    control.focus();
+    await h.press(control, key);
+    assert.equal(h.document.activeElement.dataset.clipAction, 'grip');
+    assert.equal(h.document.activeElement.closest('.clip-item').dataset.id, 'clip-1');
+  };
+  await pressGrip('ArrowUp');
+  assert.equal(h.app.state.clips[0].id, 'clip-1');
+  assert.equal(h.app.state.selectedId, 'clip-0');
+  const action = h.app.state.undo;
+  await pressGrip('ArrowUp');
+  assert.equal(h.app.state.undo, action, 'boundary movement is not another edit');
+  await h.app.undoLast();
+  assert.equal(h.app.state.clips[1].id, 'clip-1');
+  assert.equal(h.app.state.clips[1].trimStart, .2);
+  assert.equal(h.app.state.clips[1].trimEnd, .8);
+  await pressGrip('ArrowDown');
+  assert.equal(h.app.state.clips[2].id, 'clip-1');
 });

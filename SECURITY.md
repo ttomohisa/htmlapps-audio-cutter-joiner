@@ -10,7 +10,7 @@ Open a GitHub security advisory for vulnerabilities that could expose local file
 
 ## Security model
 
-Audio Cutter & Joiner has no backend. Selected audio remains in the browser as local `File` objects and temporary Blob URLs. Waveform analysis and export decoding use browser media APIs locally.
+Audio Cutter & Joiner has no backend. Selected audio remains in the browser as local `File` objects and temporary Blob URLs. Duration checks, waveform analysis, preview and export use browser media APIs locally. Prepared preview audio is temporary and is not uploaded.
 
 The generated standalone HTML uses a strict Content Security Policy with `connect-src 'none'` and does not use runtime `fetch`, XMLHttpRequest, WebSocket, or EventSource. Runtime CDNs, analytics, telemetry, and remote fonts are not used.
 
