@@ -47,7 +47,7 @@ test('About follows the keyboard guide, with the information icon separate from 
   const help = h.app.els.helpDialog;
   assert.ok(help.querySelector('.dialog-body').children.at(-1).classList.contains('build-details'));
   assert.match(h.html, /class="about-icon"[^>]+aria-hidden="true"><circle cx="12" cy="12" r="9"\/><path d="M12 11v5"\/><circle cx="12" cy="8" r="\.8" fill="currentColor" stroke="none"\/>/);
-  assert.ok(h.app.els.helpButton.querySelector('use[href="#i-help"]'));
+  assert.match(h.html, /id="helpButton"[^>]*data-bk-action="help"[^>]*aria-controls="helpDialog"[^>]*>\s*<svg[^>]*aria-hidden="true"><circle cx="12" cy="12" r="9"\/><path d="M9\.8 9a2\.35.*?\/><path d="M12 17h\.01"\/><\/svg>/);
   assert.match(h.html, /<footer>[\s\S]*?GPL-3\.0[\s\S]*?href="https:\/\/github.com\/ttomohisa\/htmlapps-audio-cutter-joiner" target="_blank" rel="noopener noreferrer"/);
   assert.match(h.html, /<dt data-i18n="appLicense">[^<]+<\/dt><dd>GPL-3\.0<\/dd>/);
   assert.equal(h.elements.get('libraryInfo').textContent, 'lamejs 1.2.1 · LGPL-3.0');

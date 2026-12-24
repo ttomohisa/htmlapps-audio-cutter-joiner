@@ -376,6 +376,57 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -427,9 +478,9 @@
           <p class="brand-meta" data-i18n="tagline">波形を見ながら範囲を選択</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え"><span id="languageLabel">EN</span></button>
-        <button class="icon-button header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
+      <div class="header-actions" data-bk-actions>
+        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language"><span id="languageLabel">EN</span></button>
+        <button class="icon-button header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button>
       </div>
     </div>
   </header>
@@ -582,7 +633,7 @@
 
   <div class="app-toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span class="app-toast-message" id="toastMessage"></span><button class="app-toast-action" id="toastAction" type="button" hidden data-i18n="undo">元に戻す</button></div>
 
-  <dialog id="helpDialog" aria-labelledby="helpTitle">
+  <dialog id="helpDialog" aria-labelledby="helpTitle" data-bk-panel="help">
     <div class="dialog-header"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる" title="閉じる"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="dialog-body" tabindex="0">
       <h3 data-i18n="howTitle">基本操作</h3>
@@ -1469,7 +1520,7 @@ Library.
   <audio id="sequenceAudio" preload="metadata"></audio>
 
   <script type="application/json" id="app-config">{"$schema":"./schemas/app-config.schema.json","name":"Audio Cutter \u0026 Joiner","nameJa":"音声カット・結合","slug":"audio-cutter-joiner","version":"1.1.0","description":"Trim, split, reorder, preview, and export multiple audio clips locally as MP3, M4A/AAC, or WAV.","descriptionJa":"音声をカット・分割・並べ替えし、完成順に試聴してMP3・M4A/AAC・WAVとして書き出せます。ファイルは外部へ送信しません。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-audio-cutter-joiner"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}}</script>
-  <script type="application/json" id="build-manifest">{"schemaVersion":2,"builder":"single-html-app-template/1.2.2","generatedAtUtc":"2026-12-16T04:27:34.4925940Z","app":{"name":"Audio Cutter \u0026 Joiner","slug":"audio-cutter-joiner","version":"1.1.0"},"dependencies":[{"id":"lamejs","source":"url","version":"1.2.1","url":"https://raw.githubusercontent.com/zhuker/lamejs/260ecf8a2cf15b97e65442986c5c9149b0be7764/lame.min.js","license":"LGPL-3.0","homepage":"https://github.com/zhuker/lamejs","assets":[{"key":"encoder-js","mime":"text/javascript","bytes":156043,"sha256":"15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4","embedded":true}]}]}</script>
+  <script type="application/json" id="build-manifest">{"schemaVersion":2,"builder":"single-html-app-template/1.2.2","generatedAtUtc":"2026-12-24T22:22:33.6404864Z","app":{"name":"Audio Cutter \u0026 Joiner","slug":"audio-cutter-joiner","version":"1.1.0"},"dependencies":[{"id":"lamejs","source":"url","version":"1.2.1","url":"https://raw.githubusercontent.com/zhuker/lamejs/260ecf8a2cf15b97e65442986c5c9149b0be7764/lame.min.js","license":"LGPL-3.0","homepage":"https://github.com/zhuker/lamejs","assets":[{"key":"encoder-js","mime":"text/javascript","bytes":156043,"sha256":"15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4","embedded":true}]}]}</script>
   <script type="application/json" id="embedded-assets">{"schemaVersion":2,"dependencies":{}}</script>
   <script id="mp3-encoder-source">function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
 var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ob(c));return n}function ra(c){this.ordinal=c}function G(c){this.ordinal=c}function la(c){this.ordinal=function(){return c}}function mc(){this.getLameVersion=function(){return"3.98.4"};this.getLameShortVersion=function(){return"3.98.4"};this.getLameVeryShortVersion=function(){return"LAME3.98r"};this.getPsyVersion=function(){return"0.93"};this.getLameUrl=function(){return"http://www.mp3dev.org/"};this.getLameOsBitness=function(){return"32bits"}}
