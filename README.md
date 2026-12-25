@@ -169,3 +169,7 @@ Application code is licensed under the [GNU General Public License v3](LICENSE).
 Run `scripts/check-repository.ps1` with Node.js 18+ available. It builds the app, checks runtime network restrictions and tests the source, root HTML, standalone HTML and decompressed self-extracting version. Synthetic tests cover editing, preview, WAV samples, export, keyboard focus, layout and Help. Run `node --test tests/icon-brand.test.cjs` after building to check the artwork.
 
 With Playwright and Chromium installed, run `node scripts/mobile-layout.browser.cjs` for rendered layout and interaction checks. See [VERIFY_OFFLINE.md](VERIFY_OFFLINE.md) for native playback, device, offline and saved-file checks.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

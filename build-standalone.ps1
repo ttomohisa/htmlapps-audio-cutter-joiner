@@ -108,6 +108,7 @@ $manifest = [ordered]@{
 }
 $assetBundle = [ordered]@{ schemaVersion = 2; dependencies = [ordered]@{} }
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $replacements = [ordered]@{
   "__APP_CONFIG_JSON__" = Safe-Json $config 20
   "__BUILD_MANIFEST_JSON__" = Safe-Json $manifest 20

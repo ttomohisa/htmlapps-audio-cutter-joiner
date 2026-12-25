@@ -1,0 +1,14 @@
+{
+  "license": "GNU GPL v3",
+  "licenseHeading": "GNU GENERAL PUBLIC LICENSE",
+  "copyright": "",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "LGPL-3.0.txt",
+      "file": "licenses/LGPL-3.0.txt",
+      "sha256": "cfbd94ea9bfe6d0809fd2bebe2e0979cc8de9aca77f1a49eae11c474400e309e"
+    }
+  ]
+}
