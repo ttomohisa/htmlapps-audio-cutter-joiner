@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-26
+
+- Skip empty audio files before waveform analysis. Keep valid clips from the same selection and explain how to retry.
+
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.

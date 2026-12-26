@@ -754,7 +754,7 @@
         clipKeyboardHelp:'クリップ行はEnterまたはSpaceで選択できます。上下・削除ボタンはTabで移動し、EnterまたはSpaceで操作できます。',howTitle:'基本操作',
         how1:'「音声を選択」でファイルを追加します。',how2:'波形の両端で残す範囲を選びます。分割位置は時刻の入力や±0.1秒で調整し、「ここで分割」を押します。',how3:'上下ボタンでクリップを並べ替えます。',howDrag:'クリップをドラッグしても移動できます。',howHold:'クリップを長押ししたまま動かすこともできます。',howPreview:'「最初から試聴」で全体を確認します。「つなぎ目を試聴」では、選んだクリップの末尾と次のクリップの冒頭を続けて聴けます。',
         formatTitle:'対応形式について',formatCopy:'読み込める形式はブラウザによって異なります。AAC対応のブラウザでも、M4Aの再生時間に異常がある場合は書き出しを中止します。その場合はMP3またはWAVを選んでください。',privacyTitle:'プライバシー',privacyCopy:'音声の編集と書き出しはブラウザ内で行います。ファイルを外部に送信しません。',keyboardTitle:'キーボード',keyPlay:'再生 / 一時停止',keySeek:'5秒移動',
-        singleClip:'1件',clipsCount:'{count}件',remove:'削除',removed:'「{name}」を削除しました',invalid:'音声ファイルを選択してください。',loadFailed:'この音声を読み込めませんでした。対応形式を確認してください。',waveFailed:'ブラウザの音声デコード機能でこのファイルを解析できませんでした。再生できる場合でも波形を作成できないことがあります。',mono:'モノラル',stereo:'ステレオ',channelsN:'{count} ch',part:'区間',trimChanged:'使用する範囲を変更しました',trimInvalid:'開始位置は終了位置より前になるように指定してください。',splitDone:'クリップを2つに分割しました',splitInvalid:'開始と終了から0.05秒以上離して分割してください。',undoDelete:'削除を元に戻しました',undoSplit:'分割を元に戻しました',undoTrim:'範囲変更を元に戻しました'
+        singleClip:'1件',clipsCount:'{count}件',remove:'削除',removed:'「{name}」を削除しました',invalid:'音声ファイルを選択してください。',emptyAudio:'空の音声ファイルは追加できません。別のファイルを選択してください。',loadFailed:'この音声を読み込めませんでした。対応形式を確認してください。',waveFailed:'ブラウザの音声デコード機能でこのファイルを解析できませんでした。再生できる場合でも波形を作成できないことがあります。',mono:'モノラル',stereo:'ステレオ',channelsN:'{count} ch',part:'区間',trimChanged:'使用する範囲を変更しました',trimInvalid:'開始位置は終了位置より前になるように指定してください。',splitDone:'クリップを2つに分割しました',splitInvalid:'開始と終了から0.05秒以上離して分割してください。',undoDelete:'削除を元に戻しました',undoSplit:'分割を元に戻しました',undoTrim:'範囲変更を元に戻しました'
       },
       en:{
         previewPreparing:'Preparing preview · {current} / {count}',cancelPreview:'Cancel preview',playPreview:'Play preview',previewReady:'Ready. Select “Play preview” to listen.',previewFailed:'Preview failed. Try another format or a shorter clip.',previewBusy:'Wait for export to finish before previewing.',
@@ -769,7 +769,7 @@
         clipKeyboardHelp:'Select a clip row with Enter or Space. Tab to the Up, Down, or Remove buttons and use Enter or Space to activate them.',howTitle:'Basic steps',
         how1:'Add files with “Choose audio”.',how2:'Drag the handles to select what to keep. Enter a split time or adjust it by 0.1 seconds, then choose “Split here”.',how3:'Use the Up and Down buttons to reorder clips.',howDrag:' You can also drag a clip into place.',howHold:' You can also press and hold a clip, then drag it into place.',howPreview:'Use “Preview from start” to hear the whole sequence or “Preview junction” to hear how the selected clip flows into the next one.',
         formatTitle:'Supported formats',formatCopy:'Input formats depend on your browser. Even with AAC support, M4A export stops if the encoder reports an invalid frame duration. Choose MP3 or WAV instead.',privacyTitle:'Privacy',privacyCopy:'Your browser edits and exports audio locally. Files are not uploaded.',keyboardTitle:'Keyboard',keyPlay:'Play / pause',keySeek:'Seek 5 seconds',
-        singleClip:'1 clip',clipsCount:'{count} clips',remove:'Remove',removed:'Removed “{name}”',invalid:'Choose an audio file.',loadFailed:'This audio file could not be loaded. Check the file format.',waveFailed:'The browser audio decoder could not analyze this file. In some cases playback may work even when waveform generation is unavailable.',mono:'Mono',stereo:'Stereo',channelsN:'{count} ch',part:'Part',trimChanged:'Updated the kept range',trimInvalid:'Start must be earlier than End.',splitDone:'Split the clip into two parts',splitInvalid:'Leave at least 0.05 seconds on each side of the split.',undoDelete:'Restored the deleted clip',undoSplit:'Restored the split clip',undoTrim:'Restored the previous range'
+        singleClip:'1 clip',clipsCount:'{count} clips',remove:'Remove',removed:'Removed “{name}”',invalid:'Choose an audio file.',emptyAudio:'Skipped empty audio files. Choose another file.',loadFailed:'This audio file could not be loaded. Check the file format.',waveFailed:'The browser audio decoder could not analyze this file. In some cases playback may work even when waveform generation is unavailable.',mono:'Mono',stereo:'Stereo',channelsN:'{count} ch',part:'Part',trimChanged:'Updated the kept range',trimInvalid:'Start must be earlier than End.',splitDone:'Split the clip into two parts',splitInvalid:'Leave at least 0.05 seconds on each side of the split.',undoDelete:'Restored the deleted clip',undoSplit:'Restored the split clip',undoTrim:'Restored the previous range'
       }
     };
 
@@ -1015,7 +1015,10 @@
     window.addEventListener('pagehide',()=>{for(const cancel of durationProbes.values())cancel();});
     window.addEventListener('pageshow',e=>{if(e.persisted)queueDurations();});
     async function addFiles(files){
-      const valid=[...files].filter(isAudioFile);if(valid.length===0){showToast(t('invalid'));return;}
+      const audio=[...files].filter(isAudioFile);
+    const valid=audio.filter(file=>file.size!==0);
+    if(valid.length<audio.length)showToast(t('emptyAudio'));
+    if(!valid.length){if(!audio.length)showToast(t('invalid'));return;}
       clipEditEpoch++;invalidateExportResult();stopSequence();
       for(const file of valid)state.clips.push({id:newId(),sourceId:newId(),file,sourceDuration:NaN,baseStart:0,baseEnd:NaN,trimStart:0,trimEnd:NaN,sampleRate:NaN,channels:NaN,peaks:null,analysisError:null});
       renderClips();if(!state.selectedId)await selectClip(state.clips[0].id);else queueDurations();
