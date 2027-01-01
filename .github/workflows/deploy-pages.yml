@@ -4,18 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/deploy-pages.yml
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 jobs:
   build:
     runs-on: windows-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact_name: ${{ steps.pages-artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v7
       - name: Build and verify
@@ -23,10 +24,30 @@ jobs:
         run: .\scripts\check-repository.ps1
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      # A full rerun creates a new artifact; a deploy-only rerun reuses the build output.
+      - name: Set Pages artifact name
+        id: pages-artifact
+        shell: pwsh
+        run: '"name=github-pages-$env:GITHUB_RUN_ATTEMPT" >> $env:GITHUB_OUTPUT'
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ steps.pages-artifact.outputs.name }}
           path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
