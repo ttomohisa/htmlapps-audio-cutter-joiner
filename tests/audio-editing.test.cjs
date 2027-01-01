@@ -123,6 +123,131 @@ test('valid import revokes old WAV and fresh output includes both clips', async 
 test('rejected import, empty import, selection, language and no-op edits preserve export', async () => {
   const h = loadApp(); h.seed(2); const old = await exported(h); await h.app.addFiles([{ name: 'no.txt', type: 'text/plain' }]); await h.app.addFiles([]); await h.app.selectClip('clip-1'); h.app.applyLanguage('ja'); h.app.setTrimRange(h.app.state.clips[1], 0, 1); h.app.moveClip('clip-0', -1); h.app.reorderClip('clip-0', 'clip-1', false); await h.app.undoLast(); assert.equal(h.app.state.exportResult, old); assert.equal(h.revoked.includes(old.url), false);
 });
+
+function wavFile(h, frames, { name = 'test.wav', junk = 0, trailing = 0 } = {}) {
+  const header = Buffer.from(h.app.wavHeader(frames * 4));
+  const extra = Buffer.alloc(junk ? 8 + junk + (junk % 2) : 0);
+  if (junk) { extra.write('JUNK'); extra.writeUInt32LE(junk, 4); }
+  header.writeUInt32LE(36 + extra.length + frames * 4 + trailing, 4);
+  return Object.assign(new Blob([header.subarray(0, 36), extra, header.subarray(36), Buffer.alloc(frames * 4 + trailing)], { type: 'audio/wav' }), { name });
+}
+for (const language of ['en', 'ja']) {
+  test('zero-byte audio is skipped with retry guidance and preserves a saved export (' + language + ')', async () => {
+    const h = loadApp({ language }), { els, state } = h.app;
+    const empty = { ...h.file(), size: 0 };
+    await h.app.addFiles([empty]);
+    assert.equal(state.clips.length, 0);
+    assert.equal(h.urls.size, 0);
+    assert.ok(els.toast.classList.contains('show'));
+    assert.match(els.toastMessage.textContent, language === 'ja' ? /空.*除外.*別のファイル/ : /Skipped empty.*[Cc]hoose another file/);
+    assert.doesNotMatch(els.toastMessage.textContent, /追加しました|added/i);
+    h.seed();
+    const old = await exported(h);
+    await h.app.addFiles([empty]);
+    assert.equal(state.exportResult, old);
+    assert.ok(h.urls.has(old.url));
+    assert.equal(els.exportResult.hidden, false);
+  });
+  test('mixed import keeps valid WAVs in order and explains both outcomes (' + language + ')', async () => {
+    const h = loadApp({ language }), { els, state } = h.app;
+    const first = wavFile(h, 44100, { name: 'first.wav' }), second = wavFile(h, 44100, { name: 'second.wav', junk: 5 });
+    await h.app.addFiles([{ ...h.file(), size: 0 }, first, wavFile(h, 0, { trailing: 4 }), second]);
+    assert.deepEqual(Array.from(state.clips, clip => clip.file), [first, second]);
+    assert.equal(state.selectedId, state.clips[0].id);
+    assert.equal(h.app.totalKeptDuration(), 2);
+    assert.match(els.toastMessage.textContent, language === 'ja' ? /空.*除外.*有効.*追加しました.*別のファイル/ : /Skipped empty.*added.*valid.*[Cc]hoose another file/i);
+  });
+}
+test('header-only WAVs, empty data chunks and sub-millisecond zero displays are rejected before analysis', async () => {
+  const h = loadApp(), { state, els } = h.app;
+  const files = [wavFile(h, 0), wavFile(h, 0, { trailing: 4 }), wavFile(h, 0, { junk: 65537 }), wavFile(h, 22)];
+  for (const file of files) file.arrayBuffer = () => assert.fail('must not read the full file for waveform analysis');
+  await h.app.addFiles(files);
+  assert.equal(state.clips.length, 0);
+  assert.equal(state.currentUrl, null);
+  assert.equal(els.exportButton.disabled, true);
+  assert.deepEqual(h.errors, []);
+  h.seed();
+  const old = await exported(h);
+  await h.app.addFiles(files);
+  assert.equal(state.clips.length, 1);
+  assert.equal(state.exportResult, old);
+  assert.equal(h.revoked.includes(old.url), false);
+});
+test('a short WAV that displays as one millisecond is still audio, even when silent', async () => {
+  const h = loadApp(), short = wavFile(h, 23, { junk: 1 });
+  h.seed();
+  const old = await exported(h);
+  await h.app.addFiles([wavFile(h, 0), short]);
+  assert.equal(h.app.state.clips.length, 2);
+  assert.equal(h.app.state.clips[1].file, short);
+  cleared(h, old);
+});
+test('a sub-millisecond container duration is rejected before analysis or export invalidation', async () => {
+  const h = durationHarness([2 / 44100, 2 / 44100]), { state, els } = h.app;
+  const file = { name: 'short.flac', type: 'audio/flac', size: 8301, arrayBuffer() { assert.fail('unexpected decode'); } };
+  els.audio.duration = 2 / 44100;
+  await h.app.addFiles([file]);
+  assert.equal(state.clips.length, 0);
+  assert.equal(h.urls.size, 0);
+  assert.deepEqual(h.errors, []);
+  h.seed();
+  const old = await exported(h);
+  await h.app.addFiles([file, file]);
+  assert.equal(state.clips.length, 1);
+  assert.equal(state.exportResult, old);
+  assert.equal(h.urls.size, 1);
+  assert.ok(h.urls.has(old.url));
+  assert.equal(els.toastMessage.textContent, h.app.I18N.en.emptyAudio);
+});
+test('a background empty clip does not replace Undo or change the selected clip', async () => {
+  const h = durationHarness([2 / 44100, 1]), { state, els } = h.app, [first] = h.seed();
+  await h.app.selectClip(first.id);
+  const gate = h.delayMetadata();
+  const file = { name: 'short.flac', type: 'audio/flac', size: 8301 };
+  await h.app.addFiles([file, h.file()]); await gate.begun;
+  h.app.setTrimRange(first, .1, .8);
+  const undo = state.undo;
+  els.trimStartInput.focus(); els.trimStartInput.value = '0.12';
+  gate.resolve(); await flush();
+  assert.equal(state.clips.length, 2);
+  assert.equal(state.selectedId, first.id);
+  assert.equal(state.undo, undo);
+  assert.equal(els.toastAction.hidden, false);
+  assert.equal(els.trimStartInput.value, '0.12');
+  assert.equal(els.toastMessage.textContent, h.app.I18N.en.emptyAudioMixed);
+  assert.deepEqual([...h.urls.keys()], [state.currentUrl]);
+});
+test('a decoder reporting no frames cannot produce a waveform or a saved WAV', async () => {
+  const h = loadApp(), { state, els } = h.app;
+  const empty = { length: 0, duration: 0, getChannelData() { assert.fail('no samples'); } };
+  const analysis = h.delayDecode(), adding = h.app.addFiles([h.file()]);
+  await analysis.begun;
+  analysis.resolve(empty); await adding;
+  assert.equal(state.clips.length, 0);
+  assert.equal(els.editorShell.hidden, true);
+  assert.equal(h.urls.size, 0);
+  h.seed();
+  const rendering = h.delayDecode(), pending = h.app.startExport();
+  await rendering.begun;
+  rendering.resolve(empty); await pending;
+  assert.equal(state.exportResult, null);
+  assert.equal(els.exportError.textContent, h.app.I18N.en.exportFailed);
+});
+test('delayed WAV checks preserve import order and a newer mobile tab', async () => {
+  const h = loadApp({ width: 320 }), { state } = h.app;
+  const first = h.file('first.wav'), second = h.file('second.wav');
+  const slice = first.slice;
+  let resume;
+  const wait = new Promise(resolve => { resume = resolve; });
+  first.slice = (...args) => ({ arrayBuffer: async () => { await wait; return slice(...args).arrayBuffer(); } });
+  const adding = h.app.addFiles([first]);
+  const next = h.app.addFiles([second]);
+  h.app.setMobilePage('export');
+  resume(); await Promise.all([adding, next]);
+  assert.deepEqual(Array.from(state.clips, clip => clip.file), [first, second]);
+  assert.equal(state.mobilePage, 'export');
+});
 for (const action of ['trim', 'split', 'delete', 'reorder']) test(`successful ${action} Undo invalidates output (source-level history case)`, async () => {
   const h = loadApp(); h.seed(action === 'trim' || action === 'split' ? 1 : 2);
   if (action === 'trim') h.app.setTrimRange(h.app.state.clips[0], .25, .75);
@@ -144,13 +269,30 @@ for (const action of ['import', 'trim', 'reset', 'delete', 'reorder', 'undo', 'd
   gate.resolve(); await pending; assert.equal(h.app.state.exportResult, null); assert.equal(h.app.state.exporting, false); assert.equal(h.app.els.exportProgress.hidden, true); assert.equal(h.app.els.exportError.hidden, true); assert.equal(h.errors.length, 0); await exported(h); samplesUnchanged(h);
 });
 test('rejected import during pending export does not cancel valid output', async () => {
-  const h = loadApp(); h.seed(); const gate = h.delayDecode(), pending = h.app.startExport(); await gate.begun; await h.app.addFiles([]); gate.resolve(); await pending; assert.ok(h.app.state.exportResult);
+  const h = loadApp(); h.seed(); const gate = h.delayDecode(), pending = h.app.startExport(); await gate.begun;
+  await h.app.addFiles([]);
+  await h.app.addFiles([{ ...h.file(), size: 0 }, wavFile(h, 0, { trailing: 4 })]);
+  gate.resolve(); await pending; assert.ok(h.app.state.exportResult);
 });
 test('cancelled export stays discarded when decoder finishes; retry succeeds', async () => {
   const h = loadApp(); h.seed(); const gate = h.delayDecode(), pending = h.app.startExport(); await gate.begun; h.app.cancelExport(); gate.resolve(); await pending; assert.equal(h.app.state.exportResult, null); assert.equal(h.app.state.exporting, false); assert.equal(h.app.els.exportError.hidden, true); await exported(h);
 });
-test('decoder error is shown and subsequent export can succeed', async () => {
-  const h = loadApp(); h.seed(); const gate = h.delayDecode(), pending = h.app.startExport(); await gate.begun; gate.reject(new Error('synthetic decode failure')); await pending; assert.equal(h.app.state.exportResult, null); assert.equal(h.app.els.exportError.hidden, false); assert.match(h.app.els.exportError.textContent, /synthetic decode failure/); await exported(h); assert.equal(h.app.els.exportError.hidden, true);
+for (const language of ['ja', 'en']) test('export errors show localized guidance and allow retry (' + language + ')', async () => {
+  const h = loadApp({ language }), { els, state, I18N } = h.app;
+  h.seed();
+  const gate = h.delayDecode(), pending = h.app.startExport();
+  await gate.begun;
+  const error = new Error('synthetic decode failure');
+  gate.reject(error); await pending;
+  assert.equal(state.exportResult, null);
+  assert.equal(els.exportError.hidden, false);
+  assert.equal(els.exportError.textContent, I18N[language].exportFailed);
+  assert.deepEqual(h.errors, [error], 'technical details remain in the console');
+  const other = language === 'ja' ? 'en' : 'ja';
+  h.app.applyLanguage(other);
+  assert.equal(els.exportError.textContent, I18N[other].exportFailed);
+  await exported(h);
+  assert.equal(els.exportError.hidden, true);
 });
 test('real WAV bytes reflect trim and reset while original channel samples stay untouched', async () => {
   const h = loadApp(), [clip] = h.seed(); h.app.setTrimRange(clip, .25, .75); const trimmed = await exported(h); assert.equal(trimmed.blob.size, 88244);
@@ -633,6 +775,71 @@ test('a delayed durationchange can supply a valid duration after initially repor
   assert.equal(h.app.totalKeptDuration(), 5.25);
   assert.equal(h.urls.size, 0);
   assert.equal(h.app.els.exportSummaryTime.textContent, '0:05.250 total');
+});
+for (const initial of [0, Infinity]) test('selected clip accepts durationchange after ' + initial + ' before waveform decoding finishes', async () => {
+  const h = loadApp(), { els, state } = h.app, metadata = h.delayMetadata(), gate = h.delayDecode();
+  els.audio.duration = initial;
+  const pending = h.app.addFiles([h.file()]);
+  await metadata.begun;
+  metadata.resolve(); await flush();
+  const clip = state.clips[0], label = row(h, clip.id).querySelector('[data-duration]');
+  assert.equal(label.dataset.duration, 'pending');
+  assert.equal(els.splitButton.disabled, true);
+  els.audio.duration = 2.5;
+  els.audio.dispatch('durationchange');
+  await gate.begun;
+  assert.equal(clip.peaks, null);
+  assert.equal(label.textContent, '0:02.500');
+  assert.equal(els.trimEndInput.value, '00:02.500');
+  assert.equal(els.exportSummaryTime.textContent, '0:02.500 total');
+  assert.equal(els.sequenceSummary.textContent, '1 clip · 0:02 total');
+  assert.equal(els.splitButton.disabled, false);
+  gate.reject(new Error('waveform unavailable')); await pending;
+  assert.equal(els.waveError.hidden, false);
+  assert.equal(h.app.totalKeptDuration(), 2.5);
+  editSplit(h, '1').dispatch('change');
+  await els.splitButton.click();
+  assert.deepEqual(Array.from(state.clips, range), [[0, 1], [1, 2.5]]);
+});
+test('switching clips detaches a pending durationchange and ignores its stale callback', async () => {
+  const h = loadApp(), { els, state } = h.app, [first, second] = h.seed(2);
+  first.sourceDuration = first.baseEnd = first.trimEnd = NaN;
+  els.audio.duration = 0;
+  const selection = h.app.selectClip(first.id);
+  await flush();
+  const [late] = els.audio._listeners.get('durationchange');
+  const changing = h.app.selectClip(second.id);
+  assert.equal(els.audio._listeners.get('durationchange').has(late), false);
+  els.audio.duration = 7;
+  late();
+  els.audio.duration = 1;
+  await Promise.all([selection, changing]);
+  assert.equal(state.selectedId, second.id);
+  assert.equal(h.app.totalKeptDuration(), 2);
+  assert.equal(els.trimEndInput.value, '00:01.000');
+  assert.equal(els.audio._listeners.get('durationchange').size, 0);
+});
+test('repeated unusable metadata shares one deadline and a later decode can recover', async () => {
+  const h = loadApp(), { els } = h.app, metadata = h.delayMetadata(), decode = h.delayDecode();
+  els.audio.duration = Infinity;
+  const pending = h.app.addFiles([h.file()]);
+  await metadata.begun;
+  metadata.resolve(); await flush();
+  const [[timeout, delay]] = h.timers;
+  assert.equal(delay, 4500);
+  for (const invalid of [NaN, 0, Infinity]) {
+    els.audio.duration = invalid;
+    els.audio.dispatch('durationchange');
+    assert.deepEqual([...h.timers.keys()], [timeout]);
+  }
+  timeout(); await decode.begun;
+  assert.equal(h.timers.size, 0);
+  assert.match(els.exportSummaryTime.textContent, /unknown/i);
+  els.audio.duration = 3;
+  els.audio.dispatch('durationchange');
+  assert.ok(Number.isNaN(h.app.totalKeptDuration()));
+  decode.resolve(); await pending;
+  assert.equal(h.app.totalKeptDuration(), 1);
 });
 test('an explicit slider seek supersedes an invalid typed position', () => {
   const h = loadApp(); h.seed();

@@ -86,12 +86,20 @@ function loadApp({ language = 'en', savedLanguage = null, storageThrows = false,
   const decoded = { duration: 1, sampleRate: 44100, numberOfChannels: 2, length: 44100, getChannelData(c) { return channels[c]; } };
   const originalSamples = channels.map(c => Buffer.from(c.buffer).toString('hex'));
   class FakeAudioContext { async decodeAudioData() { const pending = nextDecode; nextDecode = null; return pending ? pending() : decoded; } async close() {} }
-  const context = vm.createContext({ document, window: { AudioContext: FakeAudioContext, addEventListener() {} }, navigator: { language }, localStorage: { getItem() { if (storageThrows) throw new Error('storage unavailable'); return savedLanguage; }, setItem() { if (storageThrows) throw new Error('storage unavailable'); } }, innerWidth: width, devicePixelRatio: 1, crypto: { randomUUID: () => `id-${++serial}` }, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout(fn, delay) { if (delay === 0) queueMicrotask(fn); return 1; }, clearTimeout() {}, Blob, DOMException, Float32Array, Uint8Array, Int16Array, ArrayBuffer, DataView, console: { error(e) { errors.push(e); }, warn(e) { errors.push(e); } }, URL: { createObjectURL(value) { const url = `blob:synthetic-${++serial}`; urls.set(url, value); return url; }, revokeObjectURL(url) { revoked.push(url); urls.delete(url); } } });
+  const timers = new Map();
+  function setTimeout(fn, delay) {
+    if (delay === 0) queueMicrotask(fn);
+    else timers.set(fn, delay);
+    return fn;
+  }
+  function clearTimeout(fn) { timers.delete(fn); }
+  const context = vm.createContext({ document, window: { AudioContext: FakeAudioContext, addEventListener() {} }, navigator: { language }, localStorage: { getItem() { if (storageThrows) throw new Error('storage unavailable'); return savedLanguage; }, setItem() { if (storageThrows) throw new Error('storage unavailable'); } }, innerWidth: width, devicePixelRatio: 1, crypto: { randomUUID: () => `id-${++serial}` }, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout, clearTimeout, Blob, DOMException, Float32Array, Uint8Array, Int16Array, ArrayBuffer, DataView, console: { error(e) { errors.push(e); }, warn(e) { errors.push(e); } }, URL: { createObjectURL(value) { const url = `blob:synthetic-${++serial}`; urls.set(url, value); return url; }, revokeObjectURL(url) { revoked.push(url); urls.delete(url); } } });
   if (codecs) { context.AudioEncoder = codecs.AudioEncoder; context.AudioData = codecs.AudioData; }
   const expose = 'globalThis.app={state,els,I18N,renderClips,setMobilePage,addFiles,setTrimRange,splitAtPlayhead,undoLast,moveClip,reorderClip,removeClip,startExport,exportWav,downloadExport,totalKeptDuration,applyLanguage,selectClip,renderSelectedMeta,cancelExport,startSequence,buildAllSegments,buildJunctionSegments,segmentBounds,wavHeader,extractPeaks,resetTrim:typeof resetTrim==="function"?resetTrim:null};';
   vm.runInContext(script.replace('  })();', expose + '\n  })();'), context, { filename });
   const app = context.app;
-  function file(name = 'synthetic.wav') { return { name, type: 'audio/wav', size: 176444, async arrayBuffer() { return new ArrayBuffer(8); } }; }
+  const wav = new Blob([app.wavHeader(176400), new Uint8Array(176400)], { type: 'audio/wav' });
+  function file(name = 'synthetic.wav') { return { name, type: wav.type, size: wav.size, slice: wav.slice.bind(wav), arrayBuffer: wav.arrayBuffer.bind(wav) }; }
   function seed(count = 1) {
     app.state.clips = Array.from({ length: count }, (_, i) => ({ id: `clip-${i}`, sourceId: `source-${i}`, file: file(`synthetic-${i}.wav`), sourceDuration: 1, baseStart: 0, baseEnd: 1, trimStart: 0, trimEnd: 1, sampleRate: 44100, channels: 2, peaks: [.5, 1], analysisError: null }));
     app.state.selectedId = 'clip-0'; app.renderClips(); app.renderSelectedMeta(); return app.state.clips;
@@ -114,6 +122,6 @@ function loadApp({ language = 'en', savedLanguage = null, storageThrows = false,
     await el.dispatch('keyup', { key, code: key === ' ' ? 'Space' : key });
     if (!cancelled && el.tagName === 'BUTTON' && (key === 'Enter' || key === ' ')) await el.click();
   }
-  return { document, press, delayMetadata, app, html, filename, config, manifest, canonicalConfig, elements, channels, originalSamples, seed, file, urls, revoked, downloads, errors, i18nElements, delayDecode };
+  return { document, press, delayMetadata, timers, app, html, filename, config, manifest, canonicalConfig, elements, channels, originalSamples, seed, file, urls, revoked, downloads, errors, i18nElements, delayDecode };
 }
 module.exports = { loadApp };

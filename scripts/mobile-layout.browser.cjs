@@ -19,8 +19,8 @@ async function exerciseActions(page, width, label) {
   }
 }
 
-function syntheticWav() {
-  const frames = 22050, sampleRate = 44100, out = Buffer.alloc(44 + frames * 2);
+function syntheticWav(frames = 22050) {
+  const sampleRate = 44100, out = Buffer.alloc(44 + frames * 2);
   out.write('RIFF', 0);
   out.writeUInt32LE(36 + frames * 2, 4);
   out.write('WAVE', 8);
@@ -39,8 +39,13 @@ function syntheticWav() {
 }
 
 async function verifyNativeWavRoundTrip(page, label, width) {
-  await page.locator('#fileInput').setInputFiles({ name: 'test-tone.wav', mimeType: 'audio/wav', buffer: syntheticWav() });
+  // Chromium can report two samples from these trailing bytes despite data size 0.
+  const empty = Buffer.concat([syntheticWav(0), Buffer.alloc(4)]);
+  empty.writeUInt32LE(empty.length - 8, 4);
+  const emptyFile = { name: 'empty.wav', mimeType: 'audio/wav', buffer: empty };
+  await page.locator('#fileInput').setInputFiles([emptyFile, { name: 'test-tone.wav', mimeType: 'audio/wav', buffer: syntheticWav() }]);
   await page.locator('#editorShell').waitFor({ state: 'visible', timeout: 15000 });
+  assert.deepEqual(await page.locator('.clip-name').allTextContents(), ['test-tone.wav'], label + ': keep only the non-empty WAV');
   assert.equal(await page.locator('#pageIntro').isVisible(), width > PHONE_WIDTH, label + ': intro after file import');
   if (width <= PHONE_WIDTH) {
     assert.equal(await page.locator('.workspace').evaluate(el => getComputedStyle(el).borderTopWidth), '0px', label + ': outer card border removed');
@@ -60,6 +65,10 @@ async function verifyNativeWavRoundTrip(page, label, width) {
   await page.locator('#outputFormatSelect').selectOption('wav');
   await page.locator('#exportButton').click();
   await page.locator('#exportResult').waitFor({ state: 'visible', timeout: 20000 });
+  const success = await page.locator('#toastMessage').textContent();
+  await page.locator('#fileInput').setInputFiles(emptyFile);
+  await page.waitForFunction(previous => document.getElementById('toastMessage').textContent !== previous, success);
+  assert.equal(await page.locator('#exportResult').isVisible(), true, label + ': rejected WAV preserves the download');
   const downloading = page.waitForEvent('download');
   await page.locator('#downloadButton').click();
   const download = await downloading;
@@ -68,7 +77,7 @@ async function verifyNativeWavRoundTrip(page, label, width) {
   const bytes = fs.readFileSync(savedPath);
   assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', label + ': WAV RIFF');
   assert.equal(bytes.toString('ascii', 8, 12), 'WAVE', label + ': WAV container');
-  assert.ok(bytes.length > 44, label + ': WAV contains audio samples');
+  assert.equal(bytes.length, 44 + 22050 * 4, label + ': only the half-second tone was exported');
   assert.equal(bytes.readUInt32LE(40), bytes.length - 44, label + ': valid PCM payload length');
   if (width <= PHONE_WIDTH) {
     await page.locator('.mobile-tab[data-page-target="clips"]').click();
