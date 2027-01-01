@@ -754,7 +754,7 @@
         clipKeyboardHelp:'クリップ行はEnterまたはSpaceで選択できます。上下・削除ボタンはTabで移動し、EnterまたはSpaceで操作できます。',howTitle:'基本操作',
         how1:'「音声を選択」でファイルを追加します。',how2:'波形の両端で残す範囲を選びます。分割位置は時刻の入力や±0.1秒で調整し、「ここで分割」を押します。',how3:'上下ボタンでクリップを並べ替えます。',howDrag:'クリップをドラッグしても移動できます。',howHold:'クリップを長押ししたまま動かすこともできます。',howPreview:'「最初から試聴」で全体を確認します。「つなぎ目を試聴」では、選んだクリップの末尾と次のクリップの冒頭を続けて聴けます。',
         formatTitle:'対応形式について',formatCopy:'読み込める形式はブラウザによって異なります。AAC対応のブラウザでも、M4Aの再生時間に異常がある場合は書き出しを中止します。その場合はMP3またはWAVを選んでください。',privacyTitle:'プライバシー',privacyCopy:'音声の編集と書き出しはブラウザ内で行います。ファイルを外部に送信しません。',keyboardTitle:'キーボード',keyPlay:'再生 / 一時停止',keySeek:'5秒移動',
-        singleClip:'1件',clipsCount:'{count}件',remove:'削除',removed:'「{name}」を削除しました',invalid:'音声ファイルを選択してください。',emptyAudio:'空の音声ファイルは追加できません。別のファイルを選択してください。',loadFailed:'この音声を読み込めませんでした。対応形式を確認してください。',waveFailed:'ブラウザの音声デコード機能でこのファイルを解析できませんでした。再生できる場合でも波形を作成できないことがあります。',mono:'モノラル',stereo:'ステレオ',channelsN:'{count} ch',part:'区間',trimChanged:'使用する範囲を変更しました',trimInvalid:'開始位置は終了位置より前になるように指定してください。',splitDone:'クリップを2つに分割しました',splitInvalid:'開始と終了から0.05秒以上離して分割してください。',undoDelete:'削除を元に戻しました',undoSplit:'分割を元に戻しました',undoTrim:'範囲変更を元に戻しました'
+        singleClip:'1件',clipsCount:'{count}件',remove:'削除',removed:'「{name}」を削除しました',invalid:'音声ファイルを選択してください。',emptyAudio:'空の音声ファイルを除外しました。別のファイルを選択してください。',emptyAudioMixed:'空の音声ファイルを除外し、有効な音声を追加しました。別のファイルも選択できます。',loadFailed:'この音声を読み込めませんでした。対応形式を確認してください。',waveFailed:'ブラウザの音声デコード機能でこのファイルを解析できませんでした。再生できる場合でも波形を作成できないことがあります。',mono:'モノラル',stereo:'ステレオ',channelsN:'{count} ch',part:'区間',trimChanged:'使用する範囲を変更しました',trimInvalid:'開始位置は終了位置より前になるように指定してください。',splitDone:'クリップを2つに分割しました',splitInvalid:'開始と終了から0.05秒以上離して分割してください。',undoDelete:'削除を元に戻しました',undoSplit:'分割を元に戻しました',undoTrim:'範囲変更を元に戻しました'
       },
       en:{
         previewPreparing:'Preparing preview · {current} / {count}',cancelPreview:'Cancel preview',playPreview:'Play preview',previewReady:'Ready. Select “Play preview” to listen.',previewFailed:'Preview failed. Try another format or a shorter clip.',previewBusy:'Wait for export to finish before previewing.',
@@ -769,7 +769,7 @@
         clipKeyboardHelp:'Select a clip row with Enter or Space. Tab to the Up, Down, or Remove buttons and use Enter or Space to activate them.',howTitle:'Basic steps',
         how1:'Add files with “Choose audio”.',how2:'Drag the handles to select what to keep. Enter a split time or adjust it by 0.1 seconds, then choose “Split here”.',how3:'Use the Up and Down buttons to reorder clips.',howDrag:' You can also drag a clip into place.',howHold:' You can also press and hold a clip, then drag it into place.',howPreview:'Use “Preview from start” to hear the whole sequence or “Preview junction” to hear how the selected clip flows into the next one.',
         formatTitle:'Supported formats',formatCopy:'Input formats depend on your browser. Even with AAC support, M4A export stops if the encoder reports an invalid frame duration. Choose MP3 or WAV instead.',privacyTitle:'Privacy',privacyCopy:'Your browser edits and exports audio locally. Files are not uploaded.',keyboardTitle:'Keyboard',keyPlay:'Play / pause',keySeek:'Seek 5 seconds',
-        singleClip:'1 clip',clipsCount:'{count} clips',remove:'Remove',removed:'Removed “{name}”',invalid:'Choose an audio file.',emptyAudio:'Skipped empty audio files. Choose another file.',loadFailed:'This audio file could not be loaded. Check the file format.',waveFailed:'The browser audio decoder could not analyze this file. In some cases playback may work even when waveform generation is unavailable.',mono:'Mono',stereo:'Stereo',channelsN:'{count} ch',part:'Part',trimChanged:'Updated the kept range',trimInvalid:'Start must be earlier than End.',splitDone:'Split the clip into two parts',splitInvalid:'Leave at least 0.05 seconds on each side of the split.',undoDelete:'Restored the deleted clip',undoSplit:'Restored the split clip',undoTrim:'Restored the previous range'
+        singleClip:'1 clip',clipsCount:'{count} clips',remove:'Remove',removed:'Removed “{name}”',invalid:'Choose an audio file.',emptyAudio:'Skipped empty audio files. Choose another file.',emptyAudioMixed:'Skipped empty audio files and added the valid ones. You can choose another file.',loadFailed:'This audio file could not be loaded. Check the file format.',waveFailed:'The browser audio decoder could not analyze this file. In some cases playback may work even when waveform generation is unavailable.',mono:'Mono',stereo:'Stereo',channelsN:'{count} ch',part:'Part',trimChanged:'Updated the kept range',trimInvalid:'Start must be earlier than End.',splitDone:'Split the clip into two parts',splitInvalid:'Leave at least 0.05 seconds on each side of the split.',undoDelete:'Restored the deleted clip',undoSplit:'Restored the split clip',undoTrim:'Restored the previous range'
       }
     };
 
@@ -913,7 +913,7 @@
       const target=[action,row,els.fileInput,document.querySelector('.mobile-tab.is-active')].find(node=>node&&!node.disabled&&node.isConnected&&node.getClientRects().length);
       target?.focus({preventScroll});
     }
-    function renderClips(focus=clipFocusTarget(),preventScroll=false){
+    function renderClips(focus=clipFocusTarget(),preventScroll=false,metaOptions){
       cancelClipDrag();
       $('clipReorderHint').hidden=state.clips.length<2;
       els.pageIntro.classList.toggle('has-clips',state.clips.length>0);
@@ -939,7 +939,7 @@
         item.append(grip,main,actions);item.addEventListener('click',()=>selectClip(clip.id));item.addEventListener('keydown',e=>{if(e.target!==item)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();selectClip(clip.id);}});
         els.clipList.append(item);
       });
-      renderSequenceSummary();updateSequenceUi();renderSelectedMeta();restoreClipFocus(focus,preventScroll);
+      renderSequenceSummary();updateSequenceUi();renderSelectedMeta(metaOptions);restoreClipFocus(focus,preventScroll);
     }
     function durationStatus(){
       return t(state.clips.some(clip=>clip.durationUnavailable)?'durationUnknown':'durationPending');
@@ -957,8 +957,11 @@
       if(span)renderClipDuration(span,clip);
       renderSequenceSummary();renderExportSummary();
     }
+    // Reject only lengths that display as 0:00.000. Short effects can be
+    // useful even when shorter than the minimum trim or split interval.
+    const emptyDuration=seconds=>Math.round(seconds*1000)===0;
     function acceptClipDuration(clip,seconds,decoded=false){
-      if(!state.clips.includes(clip)||!Number.isFinite(seconds)||seconds<=0)return false;
+      if(!state.clips.includes(clip)||!Number.isFinite(seconds)||seconds<0||emptyDuration(seconds))return false;
       const old=sourceDuration(clip);
       if(Number.isFinite(old)&&(!decoded||old===seconds))return true;
       // A decoder can refine the browser's estimate. Only the original file
@@ -971,62 +974,156 @@
       normalizeClipBounds(clip);refreshClipDuration(clip);
       return true;
     }
-    function markDurationUnknown(clip){
-      if(!state.clips.includes(clip)||Number.isFinite(sourceDuration(clip)))return;
-      clip.durationUnavailable=true;refreshClipDuration(clip);
+    function applyMetadata(clip,seconds){
+      if(!state.clips.includes(clip))return false;
+      if(Number.isFinite(sourceDuration(clip)))return true;
+      if(emptyDuration(seconds)){
+        removeClip(clip.id,{empty:true});
+        return false;
+      }
+      if(!acceptClipDuration(clip,seconds)){
+        clip.durationUnavailable=true;refreshClipDuration(clip);
+      }
+      return true;
     }
-    // Probe unselected files without play(), arrayBuffer() or a decoder. Each
-    // load has its own element so that delayed events cannot describe a new file.
-    const durationProbes=new Map();
-    function probeDuration(clip){
-      const media=document.createElement('audio');
-      let url,timer;
-      const cancel=()=>finish(NaN,true);
-      // Streams and some containers initially report zero or Infinity. Wait
-      // for a usable durationchange, but keep the same bounded timeout.
+    // Both the player and background probes can report 0 or Infinity first.
+    // Keep one deadline even if the container sends several duration changes.
+    function listenForDuration(media,finish){
       const loaded=()=>{if(Number.isFinite(media.duration)&&media.duration>0)finish(media.duration);};
       const failed=()=>finish(NaN);
+      const timer=setTimeout(failed,4500);
+      media.addEventListener('loadedmetadata',loaded);
+      media.addEventListener('durationchange',loaded);
+      media.addEventListener('error',failed);
+      return ()=>{
+        clearTimeout(timer);
+        media.removeEventListener('loadedmetadata',loaded);
+        media.removeEventListener('durationchange',loaded);
+        media.removeEventListener('error',failed);
+      };
+    }
+    // Each probe has its own element. Never play or decode an unselected file.
+    function probeDuration(file,report){
+      const media=document.createElement('audio');
+      let url,done=false;
       function finish(seconds,cancelled=false){
-        if(durationProbes.get(clip)!==cancel)return;
-        durationProbes.delete(clip);clearTimeout(timer);
-        media.removeEventListener('loadedmetadata',loaded);media.removeEventListener('durationchange',loaded);media.removeEventListener('error',failed);
+        if(done)return;
+        done=true;detach();
         media.removeAttribute('src');media.load();
         if(url)URL.revokeObjectURL(url);
-        if(cancelled)return;
-        if(clip.id!==state.selectedId&&!acceptClipDuration(clip,seconds))markDurationUnknown(clip);
-        Promise.resolve().then(queueDurations);
+        if(!cancelled)report(seconds);
       }
-      durationProbes.set(clip,cancel);
       media.preload='metadata';media.muted=true;
-      media.addEventListener('loadedmetadata',loaded);media.addEventListener('durationchange',loaded);media.addEventListener('error',failed);
-      timer=setTimeout(failed,4500);
-      try{url=URL.createObjectURL(clip.file);media.src=url;media.load();}catch{failed();}
+      const detach=listenForDuration(media,finish);
+      try{url=URL.createObjectURL(file);media.src=url;media.load();}catch{Promise.resolve().then(()=>finish(NaN));}
+      return ()=>finish(NaN,true);
     }
+    const durationProbes=new Map();
     function queueDurations(){
       for(const [clip,cancel] of durationProbes){
-        if(!state.clips.includes(clip)||clip.id===state.selectedId||Number.isFinite(sourceDuration(clip)))cancel();
+        if(!state.clips.includes(clip)||clip.id===state.selectedId||Number.isFinite(sourceDuration(clip))){
+          cancel();durationProbes.delete(clip);
+        }
       }
       for(const clip of state.clips){
         if(durationProbes.size>=2)break;
         if(clip.id===state.selectedId||durationProbes.has(clip)||clip.durationUnavailable||Number.isFinite(sourceDuration(clip)))continue;
-        probeDuration(clip);
+        const cancel=probeDuration(clip.file,seconds=>{
+          durationProbes.delete(clip);
+          if(clip.id!==state.selectedId)applyMetadata(clip,seconds);
+          Promise.resolve().then(queueDurations);
+        });
+        durationProbes.set(clip,cancel);
       }
     }
-    window.addEventListener('pagehide',()=>{for(const cancel of durationProbes.values())cancel();});
+    window.addEventListener('pagehide',()=>{for(const cancel of durationProbes.values())cancel();durationProbes.clear();});
     window.addEventListener('pageshow',e=>{if(e.persisted)queueDurations();});
+    // A browser can count trailing bytes after an empty WAV data chunk as
+    // samples. Inspect the chunk headers before changing the sequence.
+    async function wavDuration(file){
+      const read=async offset=>new DataView(await file.slice(offset,offset+64).arrayBuffer());
+      const tag=(view,at)=>String.fromCharCode(...new Uint8Array(view.buffer,view.byteOffset+at,4));
+      const header=await read(0);
+      if(header.byteLength<12||tag(header,0)!=='RIFF'||tag(header,8)!=='WAVE')return NaN;
+      let offset=12,rate=0,frameBytes=0;
+      // Skip padded metadata without reading its contents. Bound the work on
+      // malformed input and leave unfamiliar containers to the browser.
+      for(let i=0;i<64;i++){
+        if(offset+8>file.size)return 0;
+        // The chunk header and the 16 common format bytes normally fit in the first read.
+        const chunk=offset+24<=header.byteLength||header.byteLength===file.size
+          ?new DataView(header.buffer,offset):await read(offset);
+        const id=tag(chunk,0),size=chunk.getUint32(4,true);
+        const available=Math.min(size,file.size-offset-8);
+        if(id==='fmt '&&available>=16){
+          const format=chunk.getUint16(8,true);
+          if(format===1||format===3||format===0xfffe){
+            rate=chunk.getUint32(12,true);
+            frameBytes=chunk.getUint16(20,true);
+          }
+        }
+        if(id==='data'){
+          if(!available)return 0;
+          return rate&&frameBytes?Math.floor(available/frameBytes)/rate:NaN;
+        }
+        offset+=8+size+(size%2);
+      }
+      return NaN;
+    }
+    async function filterAudioFiles(audio){
+      const valid=[];
+      for(const file of audio){
+        if(file.size===0)continue;
+        const isWav=/\.wave?$/i.test(file.name)||/wave?$/i.test(file.type);
+        const wav=isWav?await wavDuration(file).catch(()=>NaN):NaN;
+        if(emptyDuration(wav))continue;
+        let sourceDuration=NaN;
+        // Protect a completed or running export until at least one new clip
+        // survives validation. Other lengths can load in the background.
+        if(!valid.length&&(state.exportResult||state.exporting)&&!Number.isFinite(wav)){
+          sourceDuration=await new Promise(resolve=>probeDuration(file,resolve));
+          if(emptyDuration(sourceDuration))continue;
+        }
+        valid.push({file,sourceDuration});
+      }
+      return valid;
+    }
+    let importQueue=Promise.resolve();
     async function addFiles(files){
       const audio=[...files].filter(isAudioFile);
-    const valid=audio.filter(file=>file.size!==0);
-    if(valid.length<audio.length)showToast(t('emptyAudio'));
-    if(!valid.length){if(!audio.length)showToast(t('invalid'));return;}
-      clipEditEpoch++;invalidateExportResult();stopSequence();
-      for(const file of valid)state.clips.push({id:newId(),sourceId:newId(),file,sourceDuration:NaN,baseStart:0,baseEnd:NaN,trimStart:0,trimEnd:NaN,sampleRate:NaN,channels:NaN,peaks:null,analysisError:null});
-      renderClips();if(!state.selectedId)await selectClip(state.clips[0].id);else queueDurations();
+      if(!audio.length){showToast(t('invalid'));return;}
+      const page=state.mobilePage;
+      const checking=importQueue.then(()=>filterAudioFiles(audio));
+      importQueue=checking.then(()=>{},()=>{});
+      const valid=await checking;
+      if(valid.length<audio.length)showToast(t(valid.length?'emptyAudioMixed':'emptyAudio'));
+      if(!valid.length)return;
+      const batch=newId();
+      clipEditEpoch++;
+      invalidateExportResult();stopSequence();
+      for(const {file,sourceDuration} of valid)state.clips.push({id:newId(),sourceId:newId(),batch,file,sourceDuration,baseStart:0,baseEnd:NaN,trimStart:0,trimEnd:NaN,sampleRate:NaN,channels:NaN,peaks:null,analysisError:null});
+      renderClips();
+      if(!state.selectedId)await selectClip(state.clips[0].id,{openEditor:state.mobilePage===page});
+      else queueDurations();
     }
-    function removeClip(id){
-      stopSequence();const index=state.clips.findIndex(c=>c.id===id);if(index<0)return;const focus=clipFocusTarget(),removedName=clipDisplayName(state.clips[index]);const [removed]=state.clips.splice(index,1);
-      if(state.selectedId===id){stopAudio();releaseCurrentUrl();state.selectedId=null;const next=state.clips[Math.min(index,state.clips.length-1)]||null;if(next)selectClip(next.id);else clearEditor();}
-      queueDurations();renderClips();setUndo({type:'delete',clip:removed,index,focus},t('removed',{name:removedName}));
+    function removeClip(id,{empty=false}={}){
+      const index=state.clips.findIndex(c=>c.id===id);
+      if(index<0)return;
+      stopSequence();
+      const focus=clipFocusTarget(),removedName=clipDisplayName(state.clips[index]);
+      const [removed]=state.clips.splice(index,1);
+      if(state.selectedId===id){
+        stopAudio();releaseCurrentUrl();state.selectedId=null;
+        const next=state.clips[Math.min(index,state.clips.length-1)];
+        if(next)selectClip(next.id,{openEditor:!empty});
+        else clearEditor();
+      }
+      queueDurations();renderClips(focus,empty,{preserveInput:empty});
+      if(empty){
+        invalidateExportResult();
+        const mixed=state.clips.some(clip=>clip.batch===removed.batch);
+        showToast(t(mixed?'emptyAudioMixed':'emptyAudio'),{undo:!!state.undo});
+      }else setUndo({type:'delete',clip:removed,index,focus},t('removed',{name:removedName}));
     }
     function moveClip(id,delta){
       const index=state.clips.findIndex(c=>c.id===id),target=state.clips[index+delta];
@@ -1204,7 +1301,12 @@
     window.addEventListener('resize',()=>{if(clipDrag&&clipViewportChanged(clipDrag))cancelClipDrag();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelClipDrag();});
 
-    function releaseCurrentUrl(){if(state.currentUrl){URL.revokeObjectURL(state.currentUrl);state.currentUrl=null;}els.audio.removeAttribute('src');els.audio.load();}
+    let cancelMetadata=null;
+    function releaseCurrentUrl(){
+      cancelMetadata?.();
+      if(state.currentUrl){URL.revokeObjectURL(state.currentUrl);state.currentUrl=null;}
+      els.audio.removeAttribute('src');els.audio.load();
+    }
     function clearEditor(){state.selectionToken++;state.analysisToken++;els.analysisState.hidden=true;els.resetTrimButton.disabled=true;els.editorEmpty.hidden=false;els.editorShell.hidden=true;els.waveError.hidden=true;drawWaveform();}
     function normalizeClipBounds(clip){const sd=sourceDuration(clip);if(!Number.isFinite(sd))return;if(!Number.isFinite(clip.baseEnd))clip.baseEnd=sd;clip.baseStart=Math.max(0,Math.min(clip.baseStart||0,sd));clip.baseEnd=Math.max(clip.baseStart,Math.min(clip.baseEnd,sd));if(!Number.isFinite(clip.trimStart))clip.trimStart=clip.baseStart;if(!Number.isFinite(clip.trimEnd))clip.trimEnd=clip.baseEnd;clip.trimStart=Math.max(clip.baseStart,Math.min(clip.trimStart,clip.baseEnd));clip.trimEnd=Math.max(clip.trimStart,Math.min(clip.trimEnd,clip.baseEnd));}
     function renderSelectedMeta({preserveInput=false}={}){
@@ -1218,39 +1320,66 @@
       }
       els.trimLength.textContent=Number.isFinite(kept)?t('selectedLength',{time:formatEditTime(kept)}):'—';const index=state.clips.indexOf(clip);els.previewJunctionButton.hidden=index<0||index>=state.clips.length-1;updateSplitPosition();
     }
-    async function selectClip(id){
+    async function selectClip(id,{openEditor=true}={}){
       const clip=clipById(id);if(!clip)return;
       clipSelectionEpoch++;stopSequence();
-      if(state.selectedId===id&&state.currentUrl){if(innerWidth<=720)setMobilePage('editor');return;}
+      if(state.selectedId===id&&state.currentUrl){if(openEditor&&innerWidth<=720)setMobilePage('editor');return;}
       const selectionToken=++state.selectionToken;
       state.analysisToken++;els.analysisState.hidden=true;stopAudio();releaseCurrentUrl();
       state.selectedId=id;renderClips();els.editorEmpty.hidden=true;els.editorShell.hidden=false;
       els.waveError.hidden=true;els.waveOverlay.hidden=!!clip.peaks;els.currentTime.textContent='0:00';els.seekRange.value='0';
-      if(innerWidth<=720)setMobilePage('editor');
-      state.currentUrl=URL.createObjectURL(clip.file);els.audio.src=state.currentUrl;els.audio.load();
+      if(openEditor&&innerWidth<=720)setMobilePage('editor');
+      state.currentUrl=URL.createObjectURL(clip.file);
+      const metadata=loadMetadata();
+      els.audio.src=state.currentUrl;els.audio.load();
       const known=Number.isFinite(sourceDuration(clip));
       if(known)setAudioToRangeStart(clip);
-      const metadata=loadMetadata(clip,selectionToken);queueDurations();await metadata;
+      queueDurations();
+      const seconds=await metadata;
       if(selectionToken!==state.selectionToken||state.selectedId!==id)return;
+      if(!applyMetadata(clip,seconds))return;
       normalizeClipBounds(clip);if(!known)setAudioToRangeStart(clip);renderSelectedMeta({preserveInput:known});
       if(clip.peaks)drawWaveform();else if(!clip.analysisError)await analyzeClip(clip);else showWaveError();
     }
-    function loadMetadata(clip,selectionToken){
+    function loadMetadata(){
       return new Promise(resolve=>{
-        let done=false;
+        const cancel=()=>finish(NaN);
         function finish(seconds){
-          if(done)return;
-          done=true;clearTimeout(timer);
-          els.audio.removeEventListener('loadedmetadata',ok);els.audio.removeEventListener('error',bad);
-          if(selectionToken===state.selectionToken&&state.selectedId===clip.id&&!acceptClipDuration(clip,seconds))markDurationUnknown(clip);
-          resolve();
+          if(cancelMetadata!==cancel)return;
+          cancelMetadata=null;detach();resolve(seconds);
         }
-        const ok=()=>finish(els.audio.duration),bad=()=>finish(NaN);
-        const timer=setTimeout(bad,4500);
-        els.audio.addEventListener('loadedmetadata',ok);els.audio.addEventListener('error',bad);
+        cancelMetadata=cancel;
+        const detach=listenForDuration(els.audio,finish);
       });
     }
-    async function analyzeClip(clip){const token=++state.analysisToken;els.analysisState.hidden=false;els.waveOverlay.hidden=false;els.waveError.hidden=true;try{const buffer=await clip.file.arrayBuffer();if(token!==state.analysisToken||state.selectedId!==clip.id)return;const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('AudioContext unavailable');const ctx=new Ctx();let audioBuffer;try{audioBuffer=await ctx.decodeAudioData(buffer);}finally{await ctx.close().catch(()=>{});}if(token!==state.analysisToken||state.selectedId!==clip.id)return;const known=Number.isFinite(sourceDuration(clip));acceptClipDuration(clip,audioBuffer.duration,true);clip.sampleRate=audioBuffer.sampleRate;clip.channels=audioBuffer.numberOfChannels;clip.peaks=extractPeaks(audioBuffer,2200);clip.analysisError=null;if(!known)setAudioToRangeStart(clip);renderSelectedMeta({preserveInput:known});drawWaveform();els.waveOverlay.hidden=true;}catch(error){if(token===state.analysisToken&&state.selectedId===clip.id){console.warn(error);clip.analysisError=String(error?.message||error);showWaveError();}}finally{if(token===state.analysisToken)els.analysisState.hidden=true;}}
+    async function analyzeClip(clip){
+      const token=++state.analysisToken;
+      els.analysisState.hidden=false;els.waveOverlay.hidden=false;els.waveError.hidden=true;
+      try{
+        const buffer=await clip.file.arrayBuffer();
+        if(token!==state.analysisToken||state.selectedId!==clip.id)return;
+        const Ctx=window.AudioContext||window.webkitAudioContext;
+        if(!Ctx)throw new Error('AudioContext unavailable');
+        const ctx=new Ctx();
+        let audioBuffer;
+        try{audioBuffer=await ctx.decodeAudioData(buffer);}
+        finally{await ctx.close().catch(()=>{});}
+        if(token!==state.analysisToken||state.selectedId!==clip.id)return;
+        if(!audioBuffer.length||emptyDuration(audioBuffer.duration)){
+          removeClip(clip.id,{empty:true});return;
+        }
+        const known=Number.isFinite(sourceDuration(clip));
+        acceptClipDuration(clip,audioBuffer.duration,true);
+        clip.sampleRate=audioBuffer.sampleRate;clip.channels=audioBuffer.numberOfChannels;
+        clip.peaks=extractPeaks(audioBuffer,2200);clip.analysisError=null;
+        if(!known)setAudioToRangeStart(clip);
+        renderSelectedMeta({preserveInput:known});drawWaveform();els.waveOverlay.hidden=true;
+      }catch(error){
+        if(token===state.analysisToken&&state.selectedId===clip.id){
+          console.warn(error);clip.analysisError=String(error?.message||error);showWaveError();
+        }
+      }finally{if(token===state.analysisToken)els.analysisState.hidden=true;}
+    }
     function extractPeaks(buffer,target){const channels=[];for(let c=0;c<buffer.numberOfChannels;c++)channels.push(buffer.getChannelData(c));const length=buffer.length;const points=Math.min(target,Math.max(1,Math.min(length,Math.max(320,Math.ceil(length/256)))));const peaks=new Float32Array(points);for(let i=0;i<points;i++){const start=Math.floor(i*length/points),end=Math.floor((i+1)*length/points);let peak=0;for(let pos=start;pos<end;pos++){let sample=0;for(const ch of channels)sample+=Math.abs(ch[pos]||0);sample/=channels.length;if(sample>peak)peak=sample;}peaks[i]=peak;}let max=0;for(const p of peaks)if(p>max)max=p;if(max>0)for(let i=0;i<peaks.length;i++)peaks[i]=Math.min(1,peaks[i]/max);return Array.from(peaks);}
     function showWaveError(){els.waveOverlay.hidden=true;els.waveError.hidden=false;els.waveErrorText.textContent=t('waveFailed');drawWaveform();}
     function drawWaveform(){const canvas=els.waveCanvas,rect=canvas.getBoundingClientRect();if(rect.width<10||rect.height<10)return;const dpr=Math.min(devicePixelRatio||1,2);const width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);ctx.fillStyle='#fbfbf9';ctx.fillRect(0,0,rect.width,rect.height);ctx.strokeStyle='#e3e4df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,rect.height/2+.5);ctx.lineTo(rect.width,rect.height/2+.5);ctx.stroke();const clip=clipById(state.selectedId);if(!clip?.peaks?.length)return;normalizeClipBounds(clip);const sd=sourceDuration(clip),b0=baseStart(clip),b1=baseEnd(clip),bd=b1-b0;if(!(sd>0&&bd>0))return;const peaks=clip.peaks,startIndex=Math.max(0,Math.floor((b0/sd)*peaks.length)),endIndex=Math.min(peaks.length,Math.ceil((b1/sd)*peaks.length)),visible=Math.max(1,endIndex-startIndex);ctx.fillStyle='#16624f';const step=rect.width/visible,bar=Math.max(1,step*.72);for(let i=startIndex;i<endIndex;i++){const amp=peaks[i]*(.42*rect.height),x=(i-startIndex)*step;ctx.fillRect(x,(rect.height/2)-amp,bar,Math.max(1,amp*2));}const sx=((trimStart(clip)-b0)/bd)*rect.width,ex=((trimEnd(clip)-b0)/bd)*rect.width;ctx.fillStyle='rgba(32,33,31,.12)';if(sx>0)ctx.fillRect(0,0,sx,rect.height);if(ex<rect.width)ctx.fillRect(ex,0,rect.width-ex,rect.height);ctx.strokeStyle='#16624f';ctx.lineWidth=2;for(const x of [sx,ex]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,rect.height);ctx.stroke();ctx.fillStyle='#16624f';ctx.fillRect(Math.max(0,x-5),0,10,22);ctx.fillStyle='#fff';ctx.fillRect(Math.max(1,x-1),6,2,10);}const current=currentPlaybackTime(),x=Math.max(0,Math.min(rect.width,((current-b0)/bd)*rect.width));ctx.strokeStyle='#20211f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,rect.height);ctx.stroke();ctx.fillStyle='#20211f';ctx.beginPath();ctx.moveTo(x-5,0);ctx.lineTo(x+5,0);ctx.lineTo(x,7);ctx.closePath();ctx.fill();}
@@ -1512,7 +1641,7 @@
       const ctx=new Ctx();
       try{
         const decoded=await ctx.decodeAudioData(buffer);guard();
-        if(!acceptClipDuration(clip,decoded.duration,true))throw new Error('Audio duration unavailable');
+        if(!decoded.length||!acceptClipDuration(clip,decoded.duration,true))throw new Error('Audio duration unavailable');
         return decoded;
       }finally{try{await ctx.close();}catch{}}
     }
@@ -1603,7 +1732,37 @@
       const makeMoov=offsets=>{const stcoParts=[be32(offsets.length)];for(const offset of offsets)stcoParts.push(be32(offset));const stco=fullboxParts('stco',0,0,stcoParts),stbl=mp4box('stbl',stsd,stts,stsc,stsz,stco),url=fullbox('url ',0,1),dref=fullbox('dref',0,0,be32(1),url),dinf=mp4box('dinf',dref),smhd=fullbox('smhd',0,0,be16(0),be16(0)),minf=mp4box('minf',smhd,dinf,stbl),mdhd=fullbox('mdhd',0,0,be32(0),be32(0),be32(EXPORT_RATE),be32(duration),be16(0x55c4),be16(0)),hdlr=fullbox('hdlr',0,0,be32(0),ascii('soun'),be32(0),be32(0),be32(0),ascii('SoundHandler\0')),mdia=mp4box('mdia',mdhd,hdlr,minf),tkhd=fullbox('tkhd',0,7,be32(0),be32(0),be32(1),be32(0),be32(duration),be32(0),be32(0),be16(0),be16(0),be16(0x0100),be16(0),matrix,be32(0),be32(0)),trak=mp4box('trak',tkhd,mdia),mvhd=fullbox('mvhd',0,0,be32(0),be32(0),be32(EXPORT_RATE),be32(duration),be32(0x00010000),be16(0x0100),be16(0),be32(0),be32(0),matrix,be32(0),be32(0),be32(0),be32(0),be32(0),be32(0),be32(2));return mp4box('moov',mvhd,trak);};
       let moov=makeMoov(new Array(chunks.length).fill(0)),cursor=ftyp.length+moov.length+8,offsets=[];for(const size of sizes){offsets.push(cursor);cursor+=size;}moov=makeMoov(offsets);const mdat=mp4boxParts('mdat',chunks.map(c=>c.data));return concatU8([ftyp,moov,mdat]);}
     async function exportM4a(bitrate){if(!(await checkM4aSupport()))throw new Error('AAC encoder unavailable');const chunks=[],errors=[];const encoder=new AudioEncoder({output:chunk=>{const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);const samples=chunk.duration?Math.max(1,Math.round((chunk.duration*EXPORT_RATE)/1e6)):1024;chunks.push({data,samples});},error:e=>errors.push(e)});encoder.configure({codec:'mp4a.40.2',sampleRate:EXPORT_RATE,numberOfChannels:2,bitrate});const totalClips=Math.max(1,state.clips.length);let timestamp=0,totalFrames=0;try{for(let i=0;i<state.clips.length;i++){ensureNotCancelled();const decoded=await decodeClipForExport(state.clips[i]);ensureNotCancelled();const pcm=resampleClip(decoded,state.clips[i]);for(let off=0;off<pcm.frames;off+=4096){ensureNotCancelled();const end=Math.min(pcm.frames,off+4096),n=end-off,planar=new Float32Array(n*2);planar.set(pcm.left.subarray(off,end),0);planar.set(pcm.right.subarray(off,end),n);const data=new AudioData({format:'f32-planar',sampleRate:EXPORT_RATE,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(timestamp*1e6/EXPORT_RATE),data:planar});encoder.encode(data);data.close();timestamp+=n;totalFrames+=n;if((off/4096)%12===0){setExportProgress(.05+.82*((i+(off/Math.max(1,pcm.frames)))/totalClips),'exportEncoding');await new Promise(r=>setTimeout(r,0));}}}await encoder.flush();if(errors.length)throw errors[0];ensureNotCancelled();if(!chunks.length)throw new Error('AAC encoder returned no data');setExportProgress(.94,'exportFinishing');const file=makeM4a(chunks,bitrate);return {blob:new Blob([file],{type:'audio/mp4'}),duration:totalFrames/EXPORT_RATE};}finally{try{encoder.close();}catch{}}}
-    async function startExport(){if(state.exporting)return;if(!state.clips.length){showToast(t('exportNoClips'));return;}invalidateExportResult();els.exportError.hidden=true;delete els.exportError.dataset.i18n;state.exporting=true;state.exportCancelRequested=false;stopSequence();stopAudio();renderExportUi();setExportProgress(.01,'exportPreparing');try{const format=els.outputFormatSelect.value,kbps=Number(els.bitrateSelect.value)||192;let result;if(format==='wav')result=await exportWav();else if(format==='m4a')result=await exportM4a(kbps*1000);else result=await exportMp3(kbps);ensureNotCancelled();const name=`${sanitizedBaseName(els.outputNameInput.value)}.${outputExtension()}`,url=URL.createObjectURL(result.blob);state.exportResult={...result,name,url,format};setExportProgress(1,'exportFinishing');els.exportProgress.hidden=true;showToast(t('exportComplete'));}catch(error){els.exportProgress.hidden=true;if(error?.name==='AbortError'){showToast(t('exportCancelled'),{undo:!!state.undo});}else if(error instanceof AacTimingError){els.exportError.hidden=false;els.exportError.dataset.i18n='exportM4aTiming';els.exportError.textContent=t('exportM4aTiming');}else{console.error(error);els.exportError.hidden=false;els.exportError.textContent=state.lang==='ja'?`${t('exportFailed')} (${error?.message||error})`:`${t('exportFailed')} (${error?.message||error})`;}}finally{state.exporting=false;state.exportCancelRequested=false;renderExportUi();}}
+    async function startExport(){
+      if(state.exporting)return;
+      if(!state.clips.length){showToast(t('exportNoClips'));return;}
+      invalidateExportResult();els.exportError.hidden=true;delete els.exportError.dataset.i18n;
+      state.exporting=true;state.exportCancelRequested=false;
+      stopSequence();stopAudio();renderExportUi();setExportProgress(.01,'exportPreparing');
+      try{
+        const format=els.outputFormatSelect.value,kbps=Number(els.bitrateSelect.value)||192;
+        let result;
+        if(format==='wav')result=await exportWav();
+        else if(format==='m4a')result=await exportM4a(kbps*1000);
+        else result=await exportMp3(kbps);
+        ensureNotCancelled();
+        const name=`${sanitizedBaseName(els.outputNameInput.value)}.${outputExtension()}`,url=URL.createObjectURL(result.blob);
+        state.exportResult={...result,name,url,format};
+        setExportProgress(1,'exportFinishing');els.exportProgress.hidden=true;showToast(t('exportComplete'));
+      }catch(error){
+        els.exportProgress.hidden=true;
+        if(error?.name==='AbortError'){
+          showToast(t('exportCancelled'),{undo:!!state.undo});
+        }else{
+          const key=error instanceof AacTimingError?'exportM4aTiming':'exportFailed';
+          if(key==='exportFailed')console.error(error);
+          els.exportError.dataset.i18n=key;
+          els.exportError.textContent=t(key);
+          els.exportError.hidden=false;
+        }
+      }finally{
+        state.exporting=false;state.exportCancelRequested=false;renderExportUi();
+      }
+    }
     function cancelExport(){if(!state.exporting)return;state.exportCancelRequested=true;els.exportCancelButton.disabled=true;}
     function downloadExport(){const result=state.exportResult;if(!result)return;const a=document.createElement('a');a.href=result.url;a.download=result.name;document.body.append(a);a.click();a.remove();showToast(t('downloadStarted'));}
 

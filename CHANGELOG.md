@@ -1,13 +1,15 @@
 # Changelog
 
-## 1.1.1 - 2026-12-26
-
-- Skip empty audio files before waveform analysis. Keep valid clips from the same selection and explain how to retry.
-
 ## Unreleased
 
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Accept a delayed duration for the selected clip so the total, trim fields and split controls work even if waveform analysis fails.
+- Skip WAV files with no samples and clips whose duration rounds to zero milliseconds. Keep the other files in order and preserve the previous export when nothing is added.
+- Show localized retry guidance on export failure and keep technical details in the console.
+
+## 1.1.1 - 2026-12-26
+
+- Skip zero-byte audio files before waveform analysis. Keep valid clips from the same selection and explain how to retry.
+- Include the source address in offline Help and add a version information copy action with a manual fallback when clipboard access is denied.
 
 ## 1.1.0 - 2026-12-16
 

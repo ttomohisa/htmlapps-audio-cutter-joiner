@@ -73,6 +73,8 @@ Use Tab to reach a clip or its controls. Enter or Space selects the clip or acti
 
 Input decoding uses the browser's media support. Common files such as MP3, M4A/AAC, WAV, OGG, Opus, and WebM may work, but exact support varies by browser and operating system.
 
+The app skips zero-byte files, WAV files with no samples and audio that rounds to 0 milliseconds. Other files in the same selection stay in order. If nothing is added, you can still save your previous export.
+
 ### Output
 
 | Format | Output | Notes |
@@ -173,7 +175,3 @@ With Playwright and Chromium installed, run `node scripts/mobile-layout.browser.
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
-
-## v1.1.1
-
-Skip empty audio files before waveform analysis. Keep valid clips from the same selection and explain how to retry.
